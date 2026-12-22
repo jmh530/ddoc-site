@@ -131,7 +131,7 @@ private void removeNavigation(Element body, string name)
             auto separator = part.nodeValue.strip;
             if (!separator.length)
                 continue;
-            if (needLink || separator != "Â·")
+            if (needLink || separator != "·")
                 return;
             needLink = true;
             continue;
@@ -250,7 +250,8 @@ unittest
 
     enum back = `<a href="index.html">Back to Demo</a>`;
     assert(parse(back) is null);
-    assert(parse(back ~ ` Â· <a href="#section">Section</a>`) is null);
+    assert(parse(back ~ ` &middot; <a href="#section">Section</a>`) is null);
+    assert(parse(back ~ ` and <a href="#section">Section</a>`) !is null);
     assert(parse("Back to Demo after setup, save your configuration first.") !is null);
     assert(parse(back ~ " to continue.") !is null);
     assert(parse(`<a href="other.html">Back to Demo</a>`) !is null);

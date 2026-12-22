@@ -277,6 +277,8 @@ unittest
     write(buildPath(root, "plot one.svg"), "another");
     write(guide, `# Guide
 
+[Back to Demo](../README.md) · [Examples](#examples)
+
 ## Examples
 
 ![Local](plot%20one.svg?v=1#plot)
@@ -297,6 +299,7 @@ unittest
         assert(home.canFind(`id="` ~ id ~ `"`));
     auto html = readText(buildPath(output, "guide.html"));
     auto doc = new Document(html);
+    assert(!doc.querySelector("main").innerText.canFind("Back to Demo"));
     assert(doc.querySelector("main aside a").getAttribute("href") == "#examples");
     assert(doc.querySelector(`.ddoc-site-outline a[href="#share-100%25"]`) !is null);
     assert(html.canFind("assets/docs/plot%20one.svg?v=1#plot"));
