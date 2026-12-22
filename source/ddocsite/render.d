@@ -198,6 +198,7 @@ void writeSite(SiteConfig site, Plan plan, string root, string output)
     foreach (name, html; pages)
         write(buildPath(stage, name), html);
     write(buildPath(stage, "index.js"), "const entries = " ~ JSONValue(entries).toString ~ ";\n");
+    write(buildPath(stage, "ddoc-site-license.txt"), import("LICENSE"));
     static foreach (file; ["style.css", "site.js", "prism.js", "prism-license.txt"])
         write(buildPath(stage, file), import(file));
     rename(stage, destination);
@@ -243,6 +244,8 @@ unittest
     assert(new Document(html).querySelector("pre code").innerText == "\nprint $title\n");
     assert(readText(buildPath(output, "index.js")).canFind("index.html#heading"));
     assert(buildPath(output, "prism.js").exists);
+    assert(readText(buildPath(output, "ddoc-site-license.txt")) == import("LICENSE"));
+    assert(readText(buildPath(output, "prism-license.txt")) == import("prism-license.txt"));
     assertThrown(writeSite(site, planSite(site, root, ""), root, output));
     assert(readText(path) == html);
 }

@@ -1,9 +1,10 @@
 {
     "name": "ddoc-site",
+    "license": "BSL-1.0",
     "description": "Check documentation inputs and build static sites for D libraries",
     "targetType": "executable",
     "targetPath": "build",
-    "stringImportPaths": ["resources"],
+    "stringImportPaths": ["resources", "."],
     "dependencies": {
         "arsd-official:dom": "12.1.3",
         "commonmark-d": "1.0.10"

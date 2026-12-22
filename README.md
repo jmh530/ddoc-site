@@ -72,8 +72,7 @@ unchanged. The generator does not collect CSS backgrounds or `srcset`
 alternatives.
 
 The executable includes the page template, styles, icons and a local
-Prism 1.30.0 bundle (core, C-like, D, Bash, PowerShell and JSON). The
-[Prism license](resources/prism-license.txt) is copied to every site.
+Prism 1.30.0 bundle (core, C-like, D, Bash, PowerShell and JSON).
 Source examples remain readable without JavaScript. Search, highlighting
 and copy controls run in the browser.
 
@@ -130,3 +129,17 @@ Each repeated heading gets its own anchor and search result at levels
 two and three. Overloads of one API member share a search result. The
 template reserves its own IDs, including `ddoc-site-main`,
 `ddoc-site-sidebar` and `ddoc-site-results`.
+
+## Licensing
+
+ddoc-site uses the [Boost Software License 1.0](LICENSE). Your documentation
+keeps its own license. When publishing a site, keep both notice files that
+the generator writes alongside `index.html`:
+
+- `ddoc-site-license.txt` covers the ddoc-site template, styles and scripts.
+- `prism-license.txt` contains the [MIT license for Prism](resources/prism-license.txt).
+
+The generator uses `arsd-official:dom` (Boost 1.0) to process HTML and
+`commonmark-d` (MIT) to convert Markdown. When distributing the executable,
+include [LICENSE](LICENSE), the [commonmark-d notice](resources/commonmark-d-license.md)
+and the [Prism notice](resources/prism-license.txt).
