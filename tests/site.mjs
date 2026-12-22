@@ -21,6 +21,20 @@ function run(command, status = 0) {
     return result;
 }
 
+function checkResources() {
+    const scripts = ["index.js", "site.js", "prism.js"];
+    for (const file of ["style.css", ...scripts])
+        assert.ok(read(file).trim(), file + " is empty");
+
+    for (const page of ["index.html", "usage.html", "temperature.html"]) {
+        const head = read(page).split("</head>")[0];
+        assert.ok(head.includes('<link rel="stylesheet" href="style.css">'), page);
+        const sources = Array.from(head.matchAll(/<script defer src="([^"]+)"><\/script>/g),
+            match => match[1]);
+        assert.deepEqual(sources, scripts, page + " must load the deferred scripts in order");
+    }
+}
+
 // Run the generated scripts with just enough DOM to type in the search box.
 function checkSearch() {
     const input = {};
@@ -57,6 +71,7 @@ function checkSearch() {
 try {
     assert.match(run("check").stdout, /Checked 3 pages/);
     run("build");
+    checkResources();
     const home = read("index.html");
     assert.ok(!home.includes("getContext(") && !read("site.js").includes("getContext("));
     assert.ok(home.includes('href="usage.html#reference-points"'));
