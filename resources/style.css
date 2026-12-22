@@ -24,12 +24,12 @@ header { background:var(--bg); border-bottom:1px solid var(--line); position:sti
 .top,.top a,.top button,nav a,.actions,.actions a,.bar,.copy,footer,.query,#ddoc-site-results a { display:flex; align-items:center; text-decoration:none }
 .top { height:var(--bar); gap:22px; color:var(--ink) }
 .brand { gap:10px; font-size:27px; font-weight:750; letter-spacing:-1.4px; color:var(--ink) }
-.brand svg { width:34px; stroke:var(--accent); stroke-width:3.7; stroke-linecap:round }
+.brand svg { width:34px; stroke:var(--accent); stroke-width:3; fill:none; stroke-linejoin:round }
 .product { font-size:15px; font-weight:500; padding-left:20px; border-left:1px solid var(--line); color:var(--muted) }
 .search { margin-left:auto; width:min(30vw,350px); gap:10px; font-size:14px; padding:7px 10px 7px 13px; background:var(--soft); border:1px solid var(--line); border-radius:9px; color:var(--muted) }
 kbd,.close { padding:0 7px; margin-left:auto; font:13px/21px var(--mono); background:var(--bg); border:1px solid var(--line); border-radius:5px }
-.github,.theme { color:var(--body) }
-.github .icon { width:23px; height:23px }
+.repository,.theme { color:var(--body) }
+.repository .icon { width:23px; height:23px }
 .theme .icon { width:20px; height:20px }
 .top :is(button,a):hover { color:var(--accent) }
 .top .menu { display:none }
