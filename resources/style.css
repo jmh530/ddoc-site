@@ -75,14 +75,14 @@ main { padding:44px 0 32px; min-width:0; overflow-wrap:anywhere }
 main img { max-width:100%; height:auto }
 h1,h2,h3,h4 { color:var(--ink); line-height:1.22; letter-spacing:-.035em }
 h1 { font-size:clamp(32px,3vw,44px); margin:0 0 25px }
-main h2 { font-size:27px; margin:44px 0 16px; padding-top:26px; border-top:1px solid var(--line) }
+main h2 { font-size:27px; margin:36px 0 16px; padding-top:22px; border-top:1px solid var(--line) }
 main h3 { font-size:21px; margin:32px 0 12px }
 main h4,.ddoc_section_h { font-weight:650; letter-spacing:0; margin:18px 0 6px; font-size:15px; color:var(--ink) }
 p { margin:0 0 16px }
 main li { margin:6px 0 }
 main ul,main ol { padding-left:24px }
 main strong { color:var(--ink) }
-.home main>p { max-width:82ch }
+main > p,main > ul,main > ol,.ddoc_sections p.para { max-width:82ch }
 code,pre { font: .9em/1.6 var(--mono) }
 code { padding:.13em .32em; background:var(--soft); border-radius:4px; color:var(--accent) }
 code code,pre code,.ddoc_member_header code { font-size:inherit; color:inherit; background:none; padding:0 }
@@ -92,19 +92,29 @@ code code,pre code,.ddoc_member_header code { font-size:inherit; color:inherit; 
 .copy:hover { color:white }
 .copy .icon { width:15px; height:15px }
 pre { overflow:auto; padding:18px 22px; margin:0; line-height:1.65; tab-size:4 }
-.scroll { overflow:auto; margin:16px 0 24px; border:1px solid var(--line); border-radius:9px }
+/* The local gradients cover each edge shadow when scrolled to that end. */
+.scroll {
+  overflow:auto; margin:16px 0 24px; border:1px solid var(--line); border-radius:9px;
+  background:
+    linear-gradient(to right,var(--bg) 50%,transparent) left / 32px 100% local,
+    linear-gradient(to left,var(--bg) 50%,transparent) right / 32px 100% local,
+    linear-gradient(to right,var(--line),transparent) left / 14px 100% scroll,
+    linear-gradient(to left,var(--line),transparent) right / 14px 100% scroll;
+  background-repeat:no-repeat;
+}
 table { border-collapse:collapse; width:100%; font-size:14px; line-height:1.6; text-align:left }
 td,th { padding:11px 14px; vertical-align:top; min-width:9em }
 th { color:var(--ink); background:var(--soft) }
 tr+tr,thead+tbody { border-top:1px solid var(--line) }
 td p:last-child { margin:0 }
 td code { font-size:13.5px }
+:is(td,th) :is(code,a) { overflow-wrap:normal }
 .module-name,.ddoc_member_header { font-family:var(--mono) }
 .ddoc_member_header { display:flex; gap:15px; flex-wrap:wrap; font-size:19px; font-weight:600; padding:24px 0 12px; margin-top:32px; border-top:1px solid var(--line) }
 .ddoc_member_header a { text-decoration:none; color:var(--accent); overflow-wrap:anywhere }
 .ddoc_member_header a:hover { text-decoration:underline }
 .ddoc_member_header a:target { background:var(--tint) }
-.variants { display:flex; align-items:center; gap:4px; font:13px "Segoe UI",sans-serif; margin-left:auto; color:var(--muted) }
+.variants { display:flex; flex-wrap:wrap; align-items:center; gap:4px; font:13px "Segoe UI",sans-serif; margin-left:auto; color:var(--muted) }
 .variants a { padding:3px 7px; border-radius:5px }
 .variants a[aria-current],.variants a:hover { background:var(--tint); text-decoration:none }
 main .ddoc_members { list-style:none; padding:0 }
@@ -137,6 +147,8 @@ input { width:100%; min-width:0; outline:none!important }
 }
 @media(max-width:960px) {
   .location { display:none }
+  .top button,.repository,.jump .close { min-width:44px; min-height:44px }
+  #ddoc-site-sidebar a,.ddoc-site-outline a,.jump a { min-height:44px; padding-block:11.5px }
   .jump { inset:0; max-height:min(65dvh,calc(100dvh - var(--bar) - 18px)); margin:calc(var(--bar) + 8px) auto auto }
   .contents .icon { width:22px; height:22px }
   .top .menu { display:flex }
@@ -157,7 +169,7 @@ input { width:100%; min-width:0; outline:none!important }
   pre { padding:14px; font-size:13px }
   .ddoc_members .ddoc_members { padding-left:8px }
   .ddoc_member_header { font-size:16px }
-  td,th { padding:9px 10px; min-width:7em }
+  td,th { padding:10px 12px; min-width:8em }
 }
 @media(max-width:480px) {
   .top { gap:2px; padding-inline:2vw }
