@@ -17,6 +17,8 @@ import std.string : indexOf, split, strip;
 import std.uri : decodeComponent, encodeComponent;
 import std.uuid : randomUUID;
 
+private enum startLabel = "Quick start";
+
 private string navigation(Plan plan, Page current)
 {
     string html;
@@ -41,7 +43,7 @@ private string navigation(Plan plan, Page current)
             icon(p.spec.icon.length ? p.spec.icon : symbol) ~ escape(p.title) ~ "</a>";
         if (p.spec.startAt.length)
             html ~= `<a href="index.html#` ~ escape(encodeComponent(p.spec.startAt)) ~ `">` ~
-                icon("terminal") ~ "Quick start</a>";
+                icon("terminal") ~ startLabel ~ "</a>";
     }
     return html;
 }
@@ -66,7 +68,11 @@ private string outline(Page p, ref Index entries)
         if (member)
             members[label] = true;
         auto fragment = encodeComponent(h.id);
-        entries ~= [label, p.output ~ "#" ~ fragment, p.title];
+        // Keep one result when the sidebar and the heading name the same target differently.
+        auto entry = [label, p.output ~ "#" ~ fragment, p.title];
+        if (p.spec.startAt.length && h.id == p.spec.startAt && label != startLabel)
+            entry ~= startLabel;
+        entries ~= entry;
         if (h.tagName == "h2" || (member && !label.canFind(".")))
             links ~= `<a href="#` ~ escape(fragment) ~ `">` ~ escape(label) ~ "</a>";
     }
@@ -74,6 +80,22 @@ private string outline(Page p, ref Index entries)
         return "";
     return `<aside class="ddoc-site-outline"><details open><summary>On this page</summary>` ~
         links ~ "</details></aside>";
+}
+
+unittest
+{
+    auto doc = new Document(`<html><body><h2 id="start">Get started</h2>
+        <h2 id="more">More</h2></body></html>`);
+    Page home;
+    home.content = doc.querySelector("body");
+    home.output = "index.html";
+    home.title = "Overview";
+    home.spec.startAt = "start";
+    Index entries;
+    outline(home, entries);
+    assert(entries.length == 3);
+    assert(entries[1] == ["Get started", "index.html#start", "Overview", "Quick start"]);
+    assert(entries[2] == ["More", "index.html#more", "Overview"]);
 }
 
 private string renderPage(SiteConfig site, Plan plan, Page page, string root, ref Index entries,

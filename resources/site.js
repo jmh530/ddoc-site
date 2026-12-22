@@ -17,8 +17,13 @@ document.addEventListener("click", event => {
 
 function search() {
     const query = input.value.trim().toLowerCase();
-    const matches = entries.filter(([label, , section]) =>
-        (section + "." + label).toLowerCase().includes(query));
+    const matches = [];
+    for (const [label, href, section, alias] of entries) {
+        if ((section + "." + label).toLowerCase().includes(query))
+            matches.push([label, href, section]);
+        else if (alias && (section + "." + alias).toLowerCase().includes(query))
+            matches.push([alias, href, section]);
+    }
     if (query) {
         const rank = ([label]) => label.toLowerCase() === query ? 0 :
             label.toLowerCase().startsWith(query) ? 1 : 2;
