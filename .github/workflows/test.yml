@@ -1,0 +1,41 @@
+name: Test
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dlang-community/setup-dlang@5d239e99bc553874d9362e7e6aeeac9454b6789f # v2
+        with:
+          compiler: dmd-2.114.0
+      - name: Identify tools
+        run: |
+          $compiler = (Get-Command dmd -CommandType Application).Source
+          "DMD_PATH=$compiler" >> $env:GITHUB_ENV
+          & $compiler --version
+          dub --version
+          node --version
+      - name: Build
+        run: dub build "--compiler=$env:DMD_PATH"
+      - name: Run unit tests
+        run: dub test "--compiler=$env:DMD_PATH"
+      - name: Test the example module
+        run: '& $env:DMD_PATH -unittest -main -run examples/basic/source/temperature.d'
+      - name: Check the generated site
+        run: node tests/site.mjs "$env:DMD_PATH"
+      - name: Check dependency selections
+        run: git diff --exit-code -- dub.selections.json
