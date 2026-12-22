@@ -22,6 +22,7 @@ struct PageSpec
     string intro;
     string startAt;
     bool overview;
+    bool hideAliases;
 }
 
 /// Source repository metadata and the ordered navigation entries.
@@ -52,7 +53,7 @@ private string value(JSONValue v, string field, string key, bool required = fals
     return p.str;
 }
 
-private void checkPath(string path, string field)
+package void checkPath(string path, string field)
 {
     enforce(!path.canFind('\\') && !path.canFind(':') && !path.canFind('\0'),
         field ~ " must be a relative path with forward slashes");
@@ -67,7 +68,7 @@ private PageSpec readPage(JSONValue v, Section section, string field)
     final switch (section)
     {
         case Section.home: keys ~= ["intro", "startAt"]; break;
-        case Section.api: keys ~= "overview"; break;
+        case Section.api: keys ~= ["overview", "hideAliases"]; break;
         case Section.guides:
         case Section.project: keys ~= "slug"; break;
     }
@@ -91,11 +92,14 @@ private PageSpec readPage(JSONValue v, Section section, string field)
         field ~ ".intro and startAt must be specified together");
     if (p.intro.length)
         checkPath(p.intro, field ~ ".intro");
-    if (auto flag = "overview" in v)
+    static foreach (key; ["overview", "hideAliases"])
     {
-        enforce(flag.type == JSONType.true_ || flag.type == JSONType.false_,
-            field ~ ".overview must be a boolean");
-        p.overview = flag.boolean;
+        if (auto flag = key in v)
+        {
+            enforce(flag.type == JSONType.true_ || flag.type == JSONType.false_,
+                field ~ "." ~ key ~ " must be a boolean");
+            __traits(getMember, p, key) = flag.boolean;
+        }
     }
     return p;
 }

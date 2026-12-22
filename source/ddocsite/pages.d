@@ -4,6 +4,7 @@ module ddocsite.pages;
 import arsd.dom : Document, Element;
 import commonmarkd : MarkdownFlag, convertMarkdownToHTML;
 import ddocsite.config;
+import ddocsite.links : external;
 import std.algorithm : canFind, endsWith, startsWith;
 import std.ascii : isAlphaNum;
 import std.conv : text;
@@ -20,6 +21,7 @@ struct Page
     PageSpec spec;
     string title;
     string output;
+    package Element content;
 }
 
 /// URLs are relative to the site root. The two maps use separate namespaces.
@@ -30,8 +32,9 @@ struct Plan
     string[string] byDdoc;
 }
 
-private string inputFile(string root, string path, string field)
+package string inputFile(string root, string path, string field)
 {
+    checkPath(path, field);
     auto full = root;
     foreach (part; path.split("/"))
     {
@@ -61,10 +64,36 @@ private string outputName(string stem, string path)
     return stem ~ ".html";
 }
 
-private Page markdown(PageSpec spec, string source)
+package void headings(Element article)
 {
+    import std.conv : to;
     import std.regex : regex, replaceAll;
 
+    bool[string] taken;
+    foreach (id; ["ddoc-site-main", "ddoc-site-sidebar", "ddoc-site-results"])
+        taken[id] = true;
+    foreach (symbol; (new Document(import("icons.svg"))).querySelectorAll("symbol[id]"))
+        taken[symbol.id] = true;
+    foreach (e; article.querySelectorAll("[id]"))
+        taken[e.id] = true;
+    // Grouped selectors visit one heading level at a time. Assign suffixes in reading order.
+    foreach (h; article.tree)
+    {
+        if (!["h1", "h2", "h3", "h4", "h5", "h6"].canFind(h.tagName) || h.id.length)
+            continue;
+        auto base = h.innerText.toLower.replaceAll(regex(r"[^\w -]"), "").replace(" ", "-");
+        if (!base.length)
+            base = "section";
+        auto id = base;
+        for (size_t i = 1; id in taken; ++i)
+            id = base ~ "-" ~ to!string(i);
+        taken[id] = true;
+        h.id = id;
+    }
+}
+
+private Page markdown(PageSpec spec, string source)
+{
     auto html = convertMarkdownToHTML(source.replace("\r\n", "\n"), MarkdownFlag.dialectGitHub);
     auto doc = new Document("<html><body>" ~ html ~ "</body></html>");
     string title = spec.title;
@@ -75,26 +104,24 @@ private Page markdown(PageSpec spec, string source)
         title = heading.innerText.strip;
     }
     enforce(title.length, spec.path ~ " has an empty title");
+    auto body = doc.querySelector("body");
+    headings(body);
     if (spec.startAt.length)
     {
         size_t matches;
-        foreach (h; doc.querySelectorAll("h2"))
-        {
-            auto slug = h.id;
-            if (!slug.length)
-                slug = h.innerText.toLower.replaceAll(regex(r"[^\w -]"), "").replace(" ", "-");
-            if (slug == spec.startAt)
+        foreach (h; body.childElements("h2"))
+            if (h.id == spec.startAt)
                 matches++;
-        }
-        enforce(matches == 1, spec.field ~ ".startAt must match exactly one level-two heading in " ~ spec.path);
+        enforce(matches == 1, spec.field ~ ".startAt must match exactly one top-level h2 heading in " ~ spec.path);
     }
     auto stem = spec.slug.length ? spec.slug : spec.path.baseName.stripExtension.toLower;
-    return Page(spec, title, spec.section == Section.home ? "index.html" : outputName(stem, spec.path));
+    return Page(spec, title, spec.section == Section.home ? "index.html" : outputName(stem, spec.path),
+        body);
 }
 
 private Page apiPage(PageSpec spec, string html, ref string[] links)
 {
-    auto doc = new Document(html);
+    auto doc = new Document(html.replace("\r\n", "\n"));
     auto article = doc.querySelector("article");
     auto title = doc.querySelector("title");
     enforce(article !is null && title !is null, "Unexpected Ddoc for " ~ spec.path);
@@ -118,13 +145,13 @@ private Page apiPage(PageSpec spec, string html, ref string[] links)
     foreach (link; article.querySelectorAll("a[href]"))
     {
         auto href = link.getAttribute("href");
-        if (!href.length || href.startsWith("#", "//") || href.canFind(':'))
+        if (!href.length || href.startsWith("#") || external(href))
             continue;
-        auto dest = href.split("#")[0];
+        auto dest = href.split("#")[0].split("?")[0];
         if (dest.endsWith(".html"))
             links ~= dest;
     }
-    return Page(spec, spec.title.length ? spec.title : name, outputName(name, spec.path));
+    return Page(spec, spec.title.length ? spec.title : name, outputName(name, spec.path), article);
 }
 
 /**
@@ -209,6 +236,9 @@ unittest
     page.path = "docs/Examples.md";
     auto guide = markdown(page, "# A **short** guide\n");
     assert(guide.title == "A short guide" && guide.output == "examples.html");
+    auto mixed = markdown(page, "# Guide\n\n## Setup\n\n### Examples\n\n## Examples\n");
+    assert(mixed.content.querySelector("h3").id == "examples");
+    assert(mixed.content.querySelector("h2[id=examples-1]") !is null);
     assertThrown(markdown(page, "No heading"));
     page.title = "Custom";
     assert(markdown(page, "No heading").title == "Custom");
