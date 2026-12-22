@@ -5,21 +5,27 @@ The generated pages include navigation, search, overload links and code
 examples with copy buttons. Open the generated `index.html` directly or serve
 the output directory from a static host.
 
-## Try it
+## Build and try it
 
-Build with DUB and DMD, then check a project from this directory.
+Install [DMD and DUB](https://dlang.org/download.html). The test suite
+uses DMD 2.114.0 on Windows and Ubuntu. From this checkout, build the
+generator and try the [standalone example](examples/basic). DUB downloads
+the pinned dependencies on the first build.
 
 ~~~sh
-dub build
-dub test
-build/ddoc-site check examples/dfft.json --root ../dfft \
-  --import build/mir-algorithm/source --import build/mir-core/source
+dub build --compiler=dmd
+./build/ddoc-site check examples/basic/ddoc-site.json
+./build/ddoc-site build examples/basic/ddoc-site.json --output build/preview
 ~~~
 
-On Windows the executable is `build/ddoc-site.exe`. The dfft example assumes
-the local documentation prototype is present, including `site/intro.html`,
-`site/README.md` and the two Mir import directories shown above. Use
-`--compiler` with an absolute path to select a specific DMD executable.
+In PowerShell, use `./build/ddoc-site.exe`. Open `build/preview/index.html`
+and search for **Quick start** or **Get started**. Both lead to the same
+heading. Choose a fresh output directory for each preview.
+
+For use from other directories, copy the executable into a directory on
+your PATH. It includes the site resources. API pages require DMD at
+generation time. Pass `--compiler` with its absolute path if it is not on
+your PATH. A Markdown-only site needs just the executable.
 
 ## Start with one page
 
@@ -33,10 +39,9 @@ Save this as `ddoc-site.json` next to your README.
 }
 ~~~
 
-Run `ddoc-site check` from that directory with the executable on your PATH.
-You can also give the command a manifest path. The default project root is
-the manifest's parent directory. A Markdown-only project needs no compiler
-after the tool has been built.
+Run `ddoc-site check` from that directory. You can also give the command
+a manifest path. The project root defaults to the manifest's parent
+directory. Use `--root DIR` to point to a different project directory.
 
 ## Build the site
 
@@ -55,7 +60,8 @@ directories untouched.
 The site embeds trusted Markdown and HTML from the project. Keep local
 links relative to the source file. Links to published pages follow their
 new filenames. Other existing project files and directories link to the
-configured repository and branch. In a custom introduction, write page
+configured repository and branch using GitHub-style `blob` and `tree`
+URLs. In a custom introduction, write page
 links relative to the generated home page.
 
 ## Include images
@@ -78,7 +84,7 @@ and copy controls run in the browser.
 
 ## Add pages
 
-The [example configurations](examples) show how to organize larger sites.
+The [example configurations](examples/README.md) show how to organize larger sites.
 Use forward slashes in project-relative source paths. Keep the source files
 inside the project root and avoid symbolic links.
 
@@ -101,7 +107,8 @@ or D module name. Optional `icon` values are `home`, `terminal`, `wave`,
   `preview` to publish `site/README.md` at `preview.html`.
 - On the home page, use `intro` and `startAt` together to specify a custom
   HTML introduction and the ID of the level-two heading where the guide
-  resumes. The checker verifies the file and heading.
+  resumes. The checker verifies the file and heading. The sidebar labels
+  that heading **Quick start**. Search accepts both names.
 - API pages use the full module name. For example, `posterior.mir` maps to
   `posterior.mir.html`. Set `overview` to `true` for a documented module that
   only reexports other modules. Set `hideAliases` to `true` to omit alias
@@ -110,8 +117,7 @@ or D module name. Optional `icon` values are `home`, `terminal`, `wave`,
 
 The checker uses DMD's default HTML theme with three macro overrides. It
 includes `source` by default. Repeat `--import` for other import directories.
-Relative import paths resolve from the project root. For example, DPosterior
-needs `mir/source` and `functional/source` as well as its Mir dependencies.
+Relative import paths resolve from the project root.
 Use trusted projects and compiler inputs.
 
 ## Scope of the checks
@@ -130,6 +136,22 @@ two and three. Overloads of one API member share a search result. The
 template reserves its own IDs, including `ddoc-site-main`,
 `ddoc-site-sidebar` and `ddoc-site-results`.
 
+## Development
+
+Run the following commands from the checkout after building the executable.
+The last test uses Node.js 22 or later with no npm dependencies.
+
+~~~sh
+dub test --compiler=dmd
+dmd -unittest -main -run examples/basic/source/temperature.d
+node tests/site.mjs
+~~~
+
+The CLI test builds the standalone example in a temporary directory and
+checks the generated links, images, overloads and search results. You can
+pass the DMD executable path as its first argument. See the
+[release checklist](RELEASING.md) for package validation.
+
 ## Licensing
 
 ddoc-site uses the [Boost Software License 1.0](LICENSE). Your documentation
@@ -142,4 +164,5 @@ the generator writes alongside `index.html`:
 The generator uses `arsd-official:dom` (Boost 1.0) to process HTML and
 `commonmark-d` (MIT) to convert Markdown. When distributing the executable,
 include [LICENSE](LICENSE), the [commonmark-d notice](resources/commonmark-d-license.md)
-and the [Prism notice](resources/prism-license.txt).
+and the [Prism notice](resources/prism-license.txt). See
+[site resources](resources/README.md) for the bundle contents and sources.

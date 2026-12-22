@@ -1,5 +1,6 @@
 {
     "name": "ddoc-site",
+    "authors": ["ddoc-site contributors"],
     "license": "BSL-1.0",
     "description": "Check documentation inputs and build static sites for D libraries",
     "targetType": "executable",
