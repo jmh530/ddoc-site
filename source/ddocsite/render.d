@@ -287,7 +287,8 @@ unittest
     write(buildPath(root, "README.md"), "# Demo\n\n## Main\n\n## Sidebar\n\n## Results\n\n## Ddoc-site main\n");
     auto guide = buildPath(docs, "guide.md");
     foreach (invalid; ["![chart](absent.svg)", "![chart](../../other.svg)",
-        "[missing](wrong.md#test:case)", "[missing](#part:two)"])
+        "[missing](wrong.md#test:case)", "[missing](#part:two)",
+        "[Back to Demo](../README.md) · [Missing](#missing)"])
     {
         write(guide, "# Guide\n\n" ~ invalid);
         assertThrown(writeSite(site, planSite(site, root, ""), root, output));
@@ -330,4 +331,13 @@ unittest
     auto search = readText(buildPath(output, "index.js"));
     assert(search.canFind("guide.html#share-100%25"));
     assert(search.canFind("guide.html#examples\"") && search.canFind("guide.html#examples-1\""));
+
+    write(guide, `# Guide
+
+[Back to Demo](../README.md) · [Calibration data](https://example.org/calibration)`);
+    auto mixed = buildPath(root, "mixed");
+    writeSite(site, planSite(site, root, ""), root, mixed);
+    auto row = new Document(readText(buildPath(mixed, "guide.html"))).querySelector("main p");
+    assert(row !is null && row.innerText == "Back to Demo · Calibration data");
+    assert(row.querySelector(`a[href="https://example.org/calibration"]`) !is null);
 }

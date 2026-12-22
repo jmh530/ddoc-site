@@ -109,11 +109,11 @@ private void prepareApi(Page page)
     }
 }
 
-// Remove only the leading link row used by the repository's Markdown guides.
-// An introductory sentence or a link followed by prose belongs to the author.
+// Keep the entire row if any destination is missing from the generated navigation.
 private void removeNavigation(Element body, string name)
 {
     import arsd.dom : NodeType;
+    import std.uri : encodeComponent;
 
     auto elements = body.childElements;
     if (!elements.length)
@@ -122,6 +122,7 @@ private void removeNavigation(Element body, string name)
     if (i >= elements.length || elements[i].tagName != "p")
         return;
     auto row = elements[i];
+    bool[string] outline;
     bool needLink = true;
     size_t count;
     foreach (part; row.children)
@@ -138,9 +139,21 @@ private void removeNavigation(Element body, string name)
         }
         if (!needLink || part.tagName != "a" || !part.hasAttribute("href"))
             return;
-        if (!count && (part.innerText != "Back to " ~ name ||
-            part.getAttribute("href") != "index.html"))
-            return;
+        auto href = part.getAttribute("href");
+        if (!count)
+        {
+            if (part.innerText != "Back to " ~ name || href != "index.html")
+                return;
+        }
+        else
+        {
+            if (count == 1)
+                foreach (heading; body.querySelectorAll("h2[id]"))
+                    if (heading.id.length && heading.innerText.strip.length)
+                        outline["#" ~ encodeComponent(heading.id)] = true;
+            if (href !in outline)
+                return;
+        }
         needLink = false;
         ++count;
     }
@@ -212,7 +225,7 @@ package void prepare(Page page, SiteConfig site, Plan plan, string root)
     }
     foreach (a; body.querySelectorAll("a[href]"))
         a.setAttribute("href", resolve(a.getAttribute("href"), page, site, plan, root));
-    if (!api)
+    if (!api && page.spec.section != Section.home)
         removeNavigation(body, site.name);
     snippets(body, api);
 }
@@ -242,7 +255,9 @@ unittest
 
     Element parse(string html)
     {
-        auto doc = new Document("<html><body><h1>Guide</h1><p>" ~ html ~ "</p></body></html>");
+        auto doc = new Document("<html><body><h1>Guide</h1><p>" ~ html ~
+            `</p><h2 id="section">Section</h2><h3 id="detail">Detail</h3>
+            <h2 id="share%">Share</h2><h2 id="blank"></h2></body></html>`);
         auto body = doc.querySelector("body");
         removeNavigation(body, "Demo");
         return body.querySelector("p");
@@ -251,6 +266,10 @@ unittest
     enum back = `<a href="index.html">Back to Demo</a>`;
     assert(parse(back) is null);
     assert(parse(back ~ ` &middot; <a href="#section">Section</a>`) is null);
+    enum links = back ~ ` · <a href="#section">Section</a> · `;
+    assert(parse(links ~ `<a href="#share%25">Share</a>`) is null);
+    foreach (href; ["https://example.org/data", "other.html", "#detail", "#blank", "#missing"])
+        assert(parse(links ~ `<a href="` ~ href ~ `">More</a>`) !is null);
     assert(parse(back ~ ` and <a href="#section">Section</a>`) !is null);
     assert(parse("Back to Demo after setup, save your configuration first.") !is null);
     assert(parse(back ~ " to continue.") !is null);
