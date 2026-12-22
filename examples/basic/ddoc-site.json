@@ -1,0 +1,12 @@
+{
+  "name": "Thermometer",
+  "repository": "https://github.com/owner/thermometer",
+  "home": {
+    "path": "README.md",
+    "title": "Overview",
+    "intro": "intro.html",
+    "startAt": "get-started"
+  },
+  "guides": [{ "path": "docs/usage.md" }],
+  "api": [{ "path": "source/temperature.d" }]
+}

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 88" width="360" height="88">
+  <rect width="360" height="88" rx="8" fill="#eff4fa"/>
+  <path d="M48 44H312" stroke="#506681" stroke-width="3"/>
+  <circle cx="48" cy="44" r="6" fill="#1671ac"/>
+  <circle cx="312" cy="44" r="6" fill="#c34a25"/>
+  <g fill="#172e4a" text-anchor="middle" font-family="sans-serif" font-size="15">
+    <text x="48" y="25">0 °C</text>
+    <text x="312" y="25">100 °C</text>
+    <text x="48" y="74">32 °F</text>
+    <text x="312" y="74">212 °F</text>
+  </g>
+</svg>
