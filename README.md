@@ -1,8 +1,9 @@
 # ddoc-site
 
-Check the Markdown guides and D API documentation for a static site before
-rendering it. The current command prints a list of source paths, destination
-filenames and page titles. It does not generate or publish a finished site.
+Build a static documentation site from Markdown guides and Ddoc comments.
+The generated pages include navigation, search, overload links and code
+examples with copy buttons. Open the generated `index.html` directly or serve
+the output directory from a static host.
 
 ## Try it
 
@@ -37,6 +38,45 @@ You can also give the command a manifest path. The default project root is
 the manifest's parent directory. A Markdown-only project needs no compiler
 after the tool has been built.
 
+## Build the site
+
+From your project directory, run the following with the executable on your PATH.
+
+~~~sh
+ddoc-site build --output build/site
+~~~
+
+The `build` command accepts the same manifest, project root, compiler and
+import arguments as `check`. The output path is relative to the current
+working directory. Choose a new directory for each build. The generator
+validates the pages before publishing the directory and leaves existing
+directories untouched.
+
+The site embeds trusted Markdown and HTML from the project. Keep local
+links relative to the source file. Links to published pages follow their
+new filenames. Other existing project files and directories link to the
+configured repository and branch. In a custom introduction, write page
+links relative to the generated home page.
+
+## Include images
+
+Use a relative path from the file containing the image. For example, in
+`docs/usage.md`, write `![Spectrum](plots/spectrum.svg)` to include
+`docs/plots/spectrum.svg`. The build copies the file to
+`assets/docs/plots/spectrum.svg` and rewrites the image URL.
+
+The same rule applies to `<img src="...">` in Ddoc and custom HTML
+introductions. Keep image files inside the project and avoid symbolic
+links. Missing local images stop the build. External image URLs stay
+unchanged. The generator does not collect CSS backgrounds or `srcset`
+alternatives.
+
+The executable includes the page template, styles, icons and a local
+Prism 1.30.0 bundle (core, C-like, D, Bash, PowerShell and JSON). The
+[Prism license](resources/prism-license.txt) is copied to every site.
+Source examples remain readable without JavaScript. Search, highlighting
+and copy controls run in the browser.
+
 ## Add pages
 
 The [example configurations](examples) show how to organize larger sites.
@@ -47,7 +87,7 @@ inside the project root and avoid symbolic links.
 | --- | --- |
 | `name` | Display name of the project |
 | `repository` | HTTPS URL of the source repository |
-| `branch` | Source reference for future repository links, defaulting to `master` |
+| `branch` | Source reference for repository links, defaulting to `master` |
 | `home` | Markdown page at `index.html` |
 | `guides` | Ordered array of Markdown guides |
 | `api` | Ordered array of D source files to document |
@@ -65,7 +105,9 @@ or D module name. Optional `icon` values are `home`, `terminal`, `wave`,
   resumes. The checker verifies the file and heading.
 - API pages use the full module name. For example, `posterior.mir` maps to
   `posterior.mir.html`. Set `overview` to `true` for a documented module that
-  only reexports other modules.
+  only reexports other modules. Set `hideAliases` to `true` to omit alias
+  signatures on that page while keeping their descriptions and anchors.
+  This is useful for generated aliases such as those in dfft.mir.
 
 The checker uses DMD's default HTML theme with three macro overrides. It
 includes `source` by default. Repeat `--import` for other import directories.
@@ -81,5 +123,10 @@ after each source file, so two API sources with the same basename are rejected.
 All checks must succeed before the page list is printed.
 
 The JSON reader uses Phobos strict parsing. Repeated property names keep the
-last value. The checker does not verify external URLs, Markdown links or
-cross-page fragments. Those checks belong to the later rendering stage.
+last value. The build also checks local Markdown links, images, generated
+page anchors and search destinations. External URLs are not fetched.
+
+Each repeated heading gets its own anchor and search result at levels
+two and three. Overloads of one API member share a search result. The
+template reserves its own IDs, including `ddoc-site-main`,
+`ddoc-site-sidebar` and `ddoc-site-results`.

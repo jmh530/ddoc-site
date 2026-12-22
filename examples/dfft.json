@@ -4,6 +4,7 @@
   "branch": "master",
   "home": {
     "path": "README.md",
+    "title": "Overview",
     "intro": "site/intro.html",
     "startAt": "get-started"
   },
@@ -39,10 +40,11 @@
       "path": "source/dfft/package.d"
     },
     {
-      "path": "source/dfft/backend.d"
+      "path": "source/dfft/mir.d",
+      "hideAliases": true
     },
     {
-      "path": "source/dfft/mir.d"
+      "path": "source/dfft/backend.d"
     }
   ],
   "project": [
