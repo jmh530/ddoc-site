@@ -272,7 +272,7 @@ unittest
     auto docs = buildPath(root, "docs");
     mkdir(docs);
     auto site = parseConfig(q{{
-        "name":"Demo", "repository":"https://example.org/demo",
+        "name":"Demo", "repository":"https://example.org/demo", "branch":"docs/issue#42",
         "home":{"path":"README.md"}, "guides":[{"path":"docs/guide.md"}]
     }});
     write(buildPath(root, "README.md"), "# Demo\n\n## Main\n\n## Sidebar\n\n## Results\n\n## Ddoc-site main\n");
@@ -304,6 +304,8 @@ unittest
 
 ![Another](../plot%20one.svg)
 
+[Source](plot%20one.svg?raw=1#plot) · [Directory](../docs)
+
 [Demo](../README.md?q=a:b#main)`);
     writeSite(site, planSite(site, root, ""), root, output);
     auto home = readText(buildPath(output, "index.html"));
@@ -316,6 +318,8 @@ unittest
     assert(doc.querySelector(`.ddoc-site-outline a[href="#share-100%25"]`) !is null);
     assert(html.canFind("assets/docs/plot%20one.svg?v=1#plot"));
     assert(html.canFind("https://example.org/pic.svg"));
+    assert(html.canFind("https://example.org/demo/blob/docs/issue%2342/docs/plot%20one.svg?raw=1#plot"));
+    assert(html.canFind("https://example.org/demo/tree/docs/issue%2342/docs"));
     assert(html.canFind("index.html?q=a:b#main"));
     assert(readText(buildPath(output, "assets", "docs", "plot one.svg")) == "figure");
     assert(readText(buildPath(output, "assets", "plot one.svg")) == "another");

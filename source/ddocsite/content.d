@@ -12,7 +12,6 @@ import std.file : exists, isDir;
 import std.path : buildPath;
 import std.regex : regex, replaceAll;
 import std.string : indexOfAny, replace, split, strip, toLower;
-import std.uri : encode;
 
 package string escape(string s)
 {
@@ -47,7 +46,7 @@ private string resolve(string href, Page page, SiteConfig site, Plan plan, strin
     auto file = buildPath(root, source);
     enforce(file.exists, page.spec.path ~ " links to a missing path: " ~ href);
     auto kind = file.isDir ? "/tree/" : "/blob/";
-    return site.repository ~ kind ~ encode(site.branch) ~ "/" ~ urlPath(source) ~ suffix;
+    return site.repository ~ kind ~ urlPath(site.branch) ~ "/" ~ urlPath(source) ~ suffix;
 }
 
 private void prepareApi(Page page)
