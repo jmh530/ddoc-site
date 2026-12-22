@@ -1,0 +1,3 @@
+DDOC_DESCRIPTION = <div class="ddoc_description"><h4>Discussion</h4><div class="para">$0</div></div>$(LF)
+DDOC_EXAMPLES = <div class="ddoc_examples"><h4>Examples</h4><div class="para">$0</div></div>
+DDOC_SECTION = <div class="ddoc_section"><div class="para">$0</div></div>$(LF)

@@ -1,0 +1,11 @@
+{
+    "name": "ddoc-site",
+    "description": "Check documentation inputs and plan static sites for D libraries",
+    "targetType": "executable",
+    "targetPath": "build",
+    "stringImportPaths": ["resources"],
+    "dependencies": {
+        "arsd-official:dom": "12.1.3",
+        "commonmark-d": "1.0.10"
+    }
+}
