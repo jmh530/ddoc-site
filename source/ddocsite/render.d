@@ -111,6 +111,11 @@ private string renderPage(SiteConfig site, Plan plan, Page page, string root, re
         auto introBody = intro.querySelector("body");
         images.collect(introBody, page.spec.intro, root);
         body = introBody.innerHTML;
+        // Preserve the original introduction until it supplies its own illustration.
+        auto canvas = introBody.querySelector(".hero > canvas");
+        if (canvas !is null && canvas.outerHTML == `<canvas aria-hidden="true"></canvas>` &&
+            introBody.querySelector("script") is null)
+            body ~= "<script>" ~ import("legacy-wave.js") ~ "</script>";
     }
     body ~= page.spec.section == Section.api ? page.content.outerHTML : page.content.innerHTML;
 
@@ -248,6 +253,21 @@ unittest
     assert(readText(buildPath(output, "prism-license.txt")) == import("prism-license.txt"));
     assertThrown(writeSite(site, planSite(site, root, ""), root, output));
     assert(readText(path) == html);
+
+    site.pages[0].intro = "intro.html";
+    site.pages[0].startAt = "heading";
+    auto intro = buildPath(root, "intro.html");
+    enum hero = `<section class="hero"><canvas aria-hidden="true"></canvas></section>`;
+    write(intro, hero);
+    auto legacy = buildPath(root, "legacy");
+    writeSite(site, planSite(site, root, ""), root, legacy);
+    assert(readText(buildPath(legacy, "index.html")).canFind(import("legacy-wave.js")));
+
+    write(intro, hero ~ "<script>drawChart()</script>");
+    auto custom = buildPath(root, "custom");
+    writeSite(site, planSite(site, root, ""), root, custom);
+    auto page = readText(buildPath(custom, "index.html"));
+    assert(page.canFind("drawChart()") && !page.canFind(import("legacy-wave.js")));
 }
 
 unittest

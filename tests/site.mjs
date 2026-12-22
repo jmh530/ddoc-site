@@ -37,7 +37,7 @@ function checkSearch() {
         querySelector(selector) {
             if (selector === "dialog input") return input;
             if (selector === "#ddoc-site-results") return results;
-            if (selector === ".hero canvas" || selector.includes("details")) return null;
+            if (selector.includes("details")) return null;
             return {setAttribute() {}};
         }
     };
@@ -58,6 +58,7 @@ try {
     assert.match(run("check").stdout, /Checked 3 pages/);
     run("build");
     const home = read("index.html");
+    assert.ok(!home.includes("getContext(") && !read("site.js").includes("getContext("));
     assert.ok(home.includes('href="usage.html#reference-points"'));
     assert.ok(home.includes('href="temperature.html#fahrenheit"'));
     const guide = read("usage.html");
