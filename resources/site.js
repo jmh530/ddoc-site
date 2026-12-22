@@ -106,28 +106,6 @@ for (const button of document.querySelectorAll(".copy")) {
     };
 }
 
-const outline = $(".layout > .ddoc-site-outline > details");
-if (outline) {
-    const sections = Array.from(outline.querySelectorAll("a"), link =>
-        [link, document.getElementById(decodeURIComponent(link.hash.slice(1)))]);
-    function highlight() {
-        let active;
-        for (const [link, target] of sections) {
-            if (target && target.getBoundingClientRect().top <= 115) active = link;
-        }
-        for (const [link] of sections) link.classList.toggle("current", link === active);
-    }
-    const compact = matchMedia("(max-width:1150px)");
-    const toggleOutline = () => { outline.open = !compact.matches; };
-    compact.addEventListener("change", toggleOutline);
-    outline.addEventListener("click", event => {
-        if (compact.matches && event.target.closest("a")) outline.open = false;
-    });
-    toggleOutline();
-    highlight();
-    window.addEventListener("scroll", highlight, {passive: true});
-}
-
 function theme(dark) {
     document.documentElement.classList.toggle("dark", dark);
     $(".theme use").setAttribute("href", dark ? "#i-sun" : "#i-moon");

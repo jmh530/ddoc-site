@@ -102,6 +102,12 @@ The header links to the overview and the first page of each nonempty
 section. The sidebar lists the current section. On narrow screens the
 navigation menu lists all pages.
 
+On pages other than the overview, **On this page** lists level-two
+headings and top-level API symbols in source order. Use `$(H2 ...)` in a
+Ddoc module introduction to include a heading. Outlines with fewer than
+two entries are omitted. API outlines and lists longer than eight entries
+start collapsed.
+
 Each page needs a `path`. Set `title` to override the first Markdown heading
 or D module name. Optional `icon` values are `home`, `terminal`, `wave`,
 `layers`, `alert`, `box`, `plug`, `code`, `history` and `branch`.

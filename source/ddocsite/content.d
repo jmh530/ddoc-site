@@ -150,7 +150,7 @@ private void removeNavigation(Element body, string name)
                 foreach (heading; body.querySelectorAll("h2[id]"))
                     if (heading.id.length && heading.innerText.strip.length)
                         outline["#" ~ encodeComponent(heading.id)] = true;
-            if (href !in outline)
+            if (outline.length < 2 || href !in outline)
                 return;
         }
         needLink = false;
@@ -263,6 +263,11 @@ unittest
     }
 
     enum back = `<a href="index.html">Back to Demo</a>`;
+    auto shortGuide = new Document("<html><body><p>" ~ back ~
+        ` · <a href="#one">One</a></p><h2 id="one">One</h2></body></html>`);
+    removeNavigation(shortGuide.querySelector("body"), "Demo");
+    assert(shortGuide.querySelector("p") !is null);
+
     assert(parse(back) is null);
     assert(parse(back ~ ` &middot; <a href="#section">Section</a>`) is null);
     enum links = back ~ ` · <a href="#section">Section</a> · `;

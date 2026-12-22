@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
-import {mkdtempSync, readFileSync, rmSync} from "node:fs";
+import {mkdtempSync, readFileSync, rmSync, writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join, resolve} from "node:path";
 import {runInNewContext} from "node:vm";
@@ -79,6 +79,40 @@ function checkNavigation() {
     assert.match(sections, /href="temperature.html">API reference/);
     assert.ok(!sections.includes("Project"));
     assert.match(guide, /<div class="selected"><h2>Guides<\/h2><a href="usage.html" aria-current="page">/);
+    assert.match(guide, /<details class="ddoc-site-outline" open[^>]*>.*href="#precision"/);
+    assert.ok(!read("index.html").includes("<details"));
+}
+
+// Exercise DMD's own heading and table macros without any sibling projects.
+function checkModuleIntro() {
+    writeFileSync(join(temp, "README.md"), "# Example");
+    writeFileSync(join(temp, "sample.d"), `/**
+Compare operations.
+
+$(H2 Operations)
+$(TABLE
+$(TR $(TH Function) $(TH Description))
+$(TR $(TD $(LINK2 #scale, \`scale\`)) $(TD Scale the input.))
+)
+*/
+module sample;
+/// Scale values.
+void scale() {}
+/// Add values.
+void add() {}
+`);
+    writeFileSync(join(temp, "ddoc-site.json"), JSON.stringify({
+        name: "Example", repository: "https://github.com/owner/example",
+        home: {path: "README.md"}, api: [{path: "sample.d"}]
+    }));
+    const result = spawnSync(tool, ["build", "--compiler", compiler, "--output", "intro"],
+        {cwd: temp, encoding: "utf8"});
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    const api = readFileSync(join(temp, "intro", "sample.html"), "utf8");
+    assert.match(api, /Compare operations\.[\s\S]*<details class="ddoc-site-outline">.*href="#operations".*href="#scale".*href="#add".*<\/details>/);
+    assert.match(api, /<h2 id="operations">Operations<\/h2>\s*<div class="scroll" tabindex="0"><table>/);
+    assert.match(api, /<td><a href="#scale"><code[^>]*>scale<\/code><\/a><\/td>/);
+    assert.ok(api.indexOf('id="scale"') < api.indexOf('id="add"'));
 }
 
 try {
@@ -86,6 +120,7 @@ try {
     run("build");
     checkResources();
     checkNavigation();
+    checkModuleIntro();
     const home = read("index.html");
     assert.ok(home.includes('href="usage.html#reference-points"'));
     assert.ok(home.includes('href="temperature.html#fahrenheit"'));
