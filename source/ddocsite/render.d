@@ -19,7 +19,7 @@ import std.uuid : randomUUID;
 
 private enum startLabel = "Quick start";
 
-private string navigation(Plan plan, Page current)
+private string navigation(Plan plan, Page current, out string categories)
 {
     string html;
     string section;
@@ -35,7 +35,13 @@ private string navigation(Plan plan, Page current)
         }
         if (section != label)
         {
-            html ~= "<h2>" ~ label ~ "</h2>";
+            bool selected = current.spec.section == p.spec.section;
+            auto title = p.spec.section == Section.home ? "Overview" : label;
+            categories ~= `<a href="` ~ p.output ~ '"'
+                ~ (selected ? ` aria-current="true"` : "") ~ ">" ~ title ~ "</a>";
+            if (section.length)
+                html ~= "</div>";
+            html ~= (selected ? `<div class="selected">` : "<div>") ~ "<h2>" ~ label ~ "</h2>";
             section = label;
         }
         auto active = current.output == p.output ? ` aria-current="page"` : "";
@@ -45,7 +51,7 @@ private string navigation(Plan plan, Page current)
             html ~= `<a href="index.html#` ~ escape(encodeComponent(p.spec.startAt)) ~ `">` ~
                 icon("terminal") ~ startLabel ~ "</a>";
     }
-    return html;
+    return html ~ "</div>";
 }
 
 private alias Index = string[][];
@@ -114,13 +120,16 @@ private string renderPage(SiteConfig site, Plan plan, Page page, string root, re
     }
     body ~= page.spec.section == Section.api ? page.content.outerHTML : page.content.innerHTML;
 
+    string categories;
+    auto pages = navigation(plan, page, categories);
     string[string] values = [
         "title": escape(page.title),
         "name": escape(site.name),
         "repository": escape(site.repository),
         "home": page.spec.section == Section.home ? "home" : "",
         "icons": import("icons.svg"),
-        "nav": navigation(plan, page),
+        "nav": pages,
+        "categories": categories,
         "content": body,
         "outline": outline(page, entries)
     ];

@@ -98,6 +98,10 @@ inside the project root and avoid symbolic links.
 | `api` | Ordered array of D source files to document |
 | `project` | Ordered array of other Markdown pages |
 
+The header links to the overview and the first page of each nonempty
+section. The sidebar lists the current section. On narrow screens the
+navigation menu lists all pages.
+
 Each page needs a `path`. Set `title` to override the first Markdown heading
 or D module name. Optional `icon` values are `home`, `terminal`, `wave`,
 `layers`, `alert`, `box`, `plug`, `code`, `history` and `branch`.
@@ -107,7 +111,7 @@ or D module name. Optional `icon` values are `home`, `terminal`, `wave`,
   `preview` to publish `site/README.md` at `preview.html`.
 - On the home page, use `intro` and `startAt` together to specify a custom
   HTML introduction and the ID of the level-two heading where the guide
-  resumes. The checker verifies the file and heading. The sidebar labels
+  resumes. The checker verifies the file and heading. The navigation menu labels
   that heading **Quick start**. Search accepts both names. Include any
   custom styles and scripts directly in the trusted HTML introduction.
 - API pages use the full module name. For example, `posterior.mir` maps to

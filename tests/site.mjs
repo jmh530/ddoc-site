@@ -49,13 +49,16 @@ function checkSearch() {
         createElement() { return {append() {}}; },
         querySelectorAll() { return []; },
         querySelector(selector) {
+            if (selector === "#ddoc-site-sidebar") return {querySelector() { return null; }};
             if (selector === "dialog input") return input;
             if (selector === "#ddoc-site-results") return results;
             if (selector.includes("details")) return null;
             return {setAttribute() {}};
         }
     };
-    runInNewContext(read("index.js") + "\n" + read("site.js"), {document});
+    const context = {document, window: {addEventListener() {}},
+        matchMedia: () => ({addEventListener() {}})};
+    runInNewContext(read("index.js") + "\n" + read("site.js"), context);
     function search(query) {
         input.value = query;
         input.oninput();
@@ -68,10 +71,21 @@ function checkSearch() {
     assert.deepEqual(search("temperature.fahrenheit"), [["fahrenheit", "temperature.html#fahrenheit"]]);
 }
 
+function checkNavigation() {
+    const guide = read("usage.html");
+    const sections = guide.match(/<nav class="categories".*?<\/nav>/)[0];
+    assert.match(sections, /href="index.html">Overview/);
+    assert.match(sections, /href="usage.html" aria-current="true">Guides/);
+    assert.match(sections, /href="temperature.html">API reference/);
+    assert.ok(!sections.includes("Project"));
+    assert.match(guide, /<div class="selected"><h2>Guides<\/h2><a href="usage.html" aria-current="page">/);
+}
+
 try {
     assert.match(run("check").stdout, /Checked 3 pages/);
     run("build");
     checkResources();
+    checkNavigation();
     const home = read("index.html");
     assert.ok(home.includes('href="usage.html#reference-points"'));
     assert.ok(home.includes('href="temperature.html#fahrenheit"'));

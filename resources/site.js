@@ -4,12 +4,27 @@ const sidebar = $("#ddoc-site-sidebar");
 const dialog = $("body > dialog");
 const input = $("dialog input");
 const results = $("#ddoc-site-results");
+const compact = matchMedia("(max-width:960px)");
+
+const currentPage = sidebar.querySelector("a[aria-current]");
+function revealPage() {
+    if (!currentPage || !sidebar.clientHeight) return;
+    const bottom = currentPage.offsetTop + currentPage.offsetHeight;
+    if (bottom > sidebar.clientHeight) sidebar.scrollTop = bottom - sidebar.clientHeight + 12;
+}
+revealPage();
+window.addEventListener("resize", revealPage);
 
 function navigation(open) {
     sidebar.classList.toggle("open", open);
     menu.setAttribute("aria-expanded", String(open));
+    if (open) currentPage?.focus();
 }
 menu.onclick = () => navigation(!sidebar.classList.contains("open"));
+compact.addEventListener("change", () => navigation(false));
+document.addEventListener("focusin", event => {
+    if (!sidebar.contains(event.target) && !menu.contains(event.target)) navigation(false);
+});
 document.addEventListener("click", event => {
     if ((!menu.contains(event.target) && !sidebar.contains(event.target)) ||
         event.target.closest("nav a")) navigation(false);
@@ -54,7 +69,10 @@ input.oninput = search;
 $(".close").onclick = () => dialog.close();
 dialog.onclick = event => { if (event.target === dialog) dialog.close(); };
 document.addEventListener("keydown", event => {
-    if (event.key === "Escape") navigation(false);
+    if (event.key === "Escape" && sidebar.classList.contains("open")) {
+        navigation(false);
+        menu.focus();
+    }
     if (!dialog.open) {
         if (event.key === "/" || (event.key === "k" && (event.ctrlKey || event.metaKey))) {
             event.preventDefault();
