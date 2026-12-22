@@ -91,7 +91,7 @@ inside the project root and avoid symbolic links.
 | Field | Meaning |
 | --- | --- |
 | `name` | Display name of the project |
-| `repository` | HTTPS URL of the source repository |
+| `repository` | HTTPS repository URL without a query or fragment. Trailing slashes are removed. |
 | `branch` | Source reference for repository links, defaulting to `master` |
 | `home` | Markdown page at `index.html` |
 | `guides` | Ordered array of Markdown guides |
