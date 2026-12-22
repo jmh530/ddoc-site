@@ -1,8 +1,8 @@
 # Releasing ddoc-site
 
-The first planned release is **0.1.0**. It provides the `check` and `build`
-commands, JSON manifests, Markdown and Ddoc pages, local assets and search.
-The manifest and generated HTML may evolve during the 0.x series.
+Review the changes since the previous tag. Update the [changelog](CHANGELOG.md)
+with the new version, user-visible changes and any migration steps.
+Replace `X.Y.Z` below with the version being tested.
 
 ## Validate a candidate
 
@@ -15,24 +15,27 @@ The manifest and generated HTML may evolve during the 0.x series.
 3. Check the [resource notices](resources/README.md) against the selected
    versions. Include the notices listed in the [README](README.md#licensing)
    in any executable distribution.
-4. Test the package from outside the checkout. In a temporary DUB home,
-   use `dub add-local /absolute/path/to/ddoc-site 0.1.0` and run the command
-   below from a copy of `examples/basic` with no existing `site` directory.
+
+## Test the package
+
+In a temporary `DUB_HOME`, register the checkout with
+`dub add-local /absolute/path/to/ddoc-site X.Y.Z`. Keep the same
+`DUB_HOME` and run these commands from a copy of `examples/basic`
+outside the checkout with no existing `site` directory.
 
 ~~~sh
-dub run ddoc-site@0.1.0 -- build --output site
+dub run ddoc-site@X.Y.Z -- check
+dub run ddoc-site@X.Y.Z -- build --output site
 ~~~
 
-Check that the three pages are in the example's `site` directory.
+Confirm that `site` contains `index.html`, `usage.html` and `temperature.html`.
 
 ## Publish
 
-After the repository is public and hosted CI passes on the intended commit,
-confirm the package name is available and follow the
-[DUB publishing guide](https://dub.pm/dub-guide/publishing/). Register
-the repository and publish the version tag `v0.1.0` on the tested commit.
-DUB takes the package version from the tag.
-
-After indexing, repeat the example with a new DUB home and no local
-registration. Publish the tested command and any compatibility notes
-with the release.
+1. Confirm that Windows and Ubuntu CI pass on the tested commit and
+   that the changelog entry matches the version you plan to tag.
+2. Publish a GitHub release tagged `vX.Y.Z` at that commit. Include the
+   changelog entry and the versioned DUB command in the release notes.
+3. Once the version appears on [DUB](https://code.dlang.org/packages/ddoc-site),
+   repeat both package commands from a fresh example copy with a new
+   `DUB_HOME`. Skip `dub add-local` so the test uses the published package.

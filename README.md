@@ -5,12 +5,30 @@ The generated pages include navigation, search, overload links and code
 examples with copy buttons. Open the generated `index.html` directly or serve
 the output directory from a static host.
 
+## Run with DUB
+
+Install [DMD and DUB](https://dlang.org/download.html). From the directory
+containing your [ddoc-site.json](#start-with-one-page), run the
+[published package](https://code.dlang.org/packages/ddoc-site) directly.
+
+~~~sh
+dub run ddoc-site -- check
+dub run ddoc-site -- build --output build/site
+~~~
+
+Open `build/site/index.html`. Use a new output directory for each build.
+For reproducible builds, pin the version you tested, for example
+`dub run ddoc-site@0.1.0 -- check`. See the [changelog](CHANGELOG.md)
+for differences between releases.
+
+In examples that start with `ddoc-site`, substitute `dub run ddoc-site --`
+to use the published package.
+
 ## Build and try it
 
-Install [DMD and DUB](https://dlang.org/download.html). The test suite
-uses DMD 2.114.0 on Windows and Ubuntu. From this checkout, build the
-generator and try the [standalone example](examples/basic). DUB downloads
-the pinned dependencies on the first build.
+The test suite uses DMD 2.114.0 on Windows and Ubuntu. From this checkout,
+build the generator and try the [standalone example](examples/basic).
+DUB downloads the pinned dependencies on the first build.
 
 ~~~sh
 dub build --compiler=dmd
