@@ -1,0 +1,285 @@
+/** Render a checked page plan as a self-contained static website. */
+module ddocsite.render;
+
+import arsd.dom : Document;
+import ddocsite.config;
+import ddocsite.content;
+import ddocsite.pages;
+import ddocsite.links : external;
+import ddocsite.images : Images;
+import std.algorithm : canFind;
+import std.exception : enforce;
+import std.file : exists, mkdir, mkdirRecurse, readText, rename, rmdirRecurse, write;
+import std.json : JSONValue;
+import std.path : absolutePath, buildNormalizedPath, buildPath, dirName;
+import std.regex : regex, replaceAll;
+import std.string : indexOf, split, strip;
+import std.uri : decodeComponent, encodeComponent;
+import std.uuid : randomUUID;
+
+private string navigation(Plan plan, Page current)
+{
+    string html;
+    string section;
+    foreach (p; plan.pages)
+    {
+        string label, symbol;
+        final switch (p.spec.section)
+        {
+            case Section.home: label = "Getting started"; symbol = "home"; break;
+            case Section.guides: label = "Guides"; symbol = "layers"; break;
+            case Section.api: label = "API reference"; symbol = "code"; break;
+            case Section.project: label = "Project"; symbol = "branch"; break;
+        }
+        if (section != label)
+        {
+            html ~= "<h2>" ~ label ~ "</h2>";
+            section = label;
+        }
+        auto active = current.output == p.output ? ` aria-current="page"` : "";
+        html ~= `<a href="` ~ p.output ~ '"' ~ active ~ ">" ~
+            icon(p.spec.icon.length ? p.spec.icon : symbol) ~ escape(p.title) ~ "</a>";
+        if (p.spec.startAt.length)
+            html ~= `<a href="index.html#` ~ escape(encodeComponent(p.spec.startAt)) ~ `">` ~
+                icon("terminal") ~ "Quick start</a>";
+    }
+    return html;
+}
+
+private alias Index = string[][];
+
+private string outline(Page p, ref Index entries)
+{
+    entries ~= [p.title, p.output, ""];
+    bool[string] members;
+    string links;
+    // A single selector preserves document order across headings and declarations.
+    foreach (h; p.content.querySelectorAll("[id]"))
+    {
+        auto member = h.tagName == "a" && h.parentNode.getAttribute("class") == "ddoc_member_header";
+        if (!member && h.tagName != "h2" && h.tagName != "h3")
+            continue;
+        auto label = h.innerText.strip;
+        if (!label.length || (member && label in members))
+            continue;
+        // Only overloads share a search result. Equal headings have distinct targets.
+        if (member)
+            members[label] = true;
+        auto fragment = encodeComponent(h.id);
+        entries ~= [label, p.output ~ "#" ~ fragment, p.title];
+        if (h.tagName == "h2" || (member && !label.canFind(".")))
+            links ~= `<a href="#` ~ escape(fragment) ~ `">` ~ escape(label) ~ "</a>";
+    }
+    if (p.spec.section == Section.home || !links.length)
+        return "";
+    return `<aside class="ddoc-site-outline"><details open><summary>On this page</summary>` ~
+        links ~ "</details></aside>";
+}
+
+private string renderPage(SiteConfig site, Plan plan, Page page, string root, ref Index entries,
+    ref Images images)
+{
+    prepare(page, site, plan, root);
+    images.collect(page.content, page.spec.path, root);
+    string body;
+    if (page.spec.intro.length)
+    {
+        auto fragment = readText(buildPath(root, page.spec.intro));
+        auto intro = new Document("<html><body>" ~ fragment ~ "</body></html>");
+        auto introBody = intro.querySelector("body");
+        images.collect(introBody, page.spec.intro, root);
+        body = introBody.innerHTML;
+    }
+    body ~= page.spec.section == Section.api ? page.content.outerHTML : page.content.innerHTML;
+
+    string[string] values = [
+        "title": escape(page.title),
+        "name": escape(site.name),
+        "repository": escape(site.repository),
+        "home": page.spec.section == Section.home ? "home" : "",
+        "icons": import("icons.svg"),
+        "nav": navigation(plan, page),
+        "content": body,
+        "outline": outline(page, entries)
+    ];
+    // Never interpret template markers in a title or in user-supplied code.
+    return import("page.html").replaceAll!(m => values[m[1]])(regex(r"\$([a-z]+)"));
+}
+
+private void validate(string[string] pages, Index entries)
+{
+    bool[string][string] ids;
+    string[][string] links;
+    foreach (name, html; pages)
+    {
+        auto doc = new Document(html);
+        bool[string] local;
+        foreach (tag; doc.querySelectorAll("[id]"))
+        {
+            enforce(tag.id !in local, name ~ " has duplicate ID " ~ tag.id);
+            local[tag.id] = true;
+        }
+        ids[name] = local;
+        foreach (a; doc.querySelectorAll("a[href], use[href]"))
+            links[name] ~= a.getAttribute("href");
+    }
+    foreach (entry; entries)
+        links["index.html"] ~= entry[1];
+    foreach (name, urls; links)
+    {
+        foreach (url; urls)
+        {
+            if (external(url))
+                continue;
+            auto hash = url.indexOf('#');
+            auto path = hash < 0 ? url : url[0 .. hash];
+            auto fragment = hash < 0 ? "" : decodeComponent(url[hash + 1 .. $]);
+            auto query = path.indexOf('?');
+            if (query >= 0)
+                path = path[0 .. query];
+            auto dest = path.length ? path : name;
+            enforce(dest in ids && (!fragment.length || fragment in ids[dest]),
+                name ~ " has a broken link: " ~ url);
+        }
+    }
+}
+
+/**
+Render a site to a new directory after checking local links and search targets.
+
+Params:
+    site = Parsed configuration for the plan.
+    plan = Fresh plan from planSite. Rendering consumes its parsed document trees.
+    root = Project directory used to resolve Markdown links and the home introduction.
+    output = New directory for the generated pages and local assets.
+Throws:
+    Exception for an existing destination, unreadable input, invalid links,
+    duplicate IDs or filesystem errors.
+*/
+void writeSite(SiteConfig site, Plan plan, string root, string output)
+{
+    auto destination = buildNormalizedPath(absolutePath(output));
+    enforce(!destination.exists, "Output already exists: " ~ destination);
+    string[string] pages;
+    Index entries;
+    Images images;
+    foreach (p; plan.pages)
+        pages[p.output] = renderPage(site, plan, p, root, entries, images);
+    validate(pages, entries);
+
+    auto parent = dirName(destination);
+    mkdirRecurse(parent);
+    auto stage = buildPath(parent, ".ddoc-site-" ~ randomUUID().toString);
+    mkdir(stage);
+    scope (failure) rmdirRecurse(stage);
+    images.writeTo(stage);
+    foreach (name, html; pages)
+        write(buildPath(stage, name), html);
+    write(buildPath(stage, "index.js"), "const entries = " ~ JSONValue(entries).toString ~ ";\n");
+    static foreach (file; ["style.css", "site.js", "prism.js", "prism-license.txt"])
+        write(buildPath(stage, file), import(file));
+    rename(stage, destination);
+}
+
+unittest
+{
+    import std.exception : assertThrown;
+    string[string] pages = ["index.html": `<html><body><a href="b.html#abc">Jump</a></body></html>`];
+    assertThrown(validate(pages, null));
+    pages["b.html"] = `<html><body><h1 id="abc">Heading</h1></body></html>`;
+    validate(pages, [["Heading", "b.html#abc", "B"]]);
+    assertThrown(validate(pages, [["Missing", "b.html#no", "B"]]));
+    pages["b.html"] = `<html><body><i id="abc"></i><i id="abc"></i></body></html>`;
+    assertThrown(validate(pages, null));
+}
+
+unittest
+{
+    import std.exception : assertThrown;
+    import std.file : tempDir;
+
+    auto root = buildPath(tempDir(), "ddoc-site-render-" ~ randomUUID().toString);
+    mkdir(root);
+    scope (exit) rmdirRecurse(root);
+    auto output = buildPath(root, "docs");
+    auto source = buildPath(root, "README.md");
+    auto site = parseConfig(q{{
+        "name": "A & B",
+        "repository": "https://example.org/example",
+        "home": {"path": "README.md"}
+    }});
+
+    write(source, "# Overview\n\n[Broken](#missing)");
+    assertThrown(writeSite(site, planSite(site, root, ""), root, output));
+    assert(!output.exists);
+
+    write(source, "# Overview\n\n## Heading\n\n[Section](#heading)\n\n~~~sh\n\nprint $title\n\n~~~\n");
+    writeSite(site, planSite(site, root, ""), root, output);
+    auto path = buildPath(output, "index.html");
+    auto html = readText(path);
+    assert(html.canFind("A &amp; B"));
+    assert(new Document(html).querySelector("pre code").innerText == "\nprint $title\n");
+    assert(readText(buildPath(output, "index.js")).canFind("index.html#heading"));
+    assert(buildPath(output, "prism.js").exists);
+    assertThrown(writeSite(site, planSite(site, root, ""), root, output));
+    assert(readText(path) == html);
+}
+
+unittest
+{
+    import std.exception : assertThrown;
+    import std.file : tempDir;
+    auto root = buildPath(tempDir(), "ddoc-site-assets-" ~ randomUUID().toString);
+    mkdir(root);
+    scope (exit) rmdirRecurse(root);
+    auto output = buildPath(root, "out");
+    auto docs = buildPath(root, "docs");
+    mkdir(docs);
+    auto site = parseConfig(q{{
+        "name":"Demo", "repository":"https://example.org/demo",
+        "home":{"path":"README.md"}, "guides":[{"path":"docs/guide.md"}]
+    }});
+    write(buildPath(root, "README.md"), "# Demo\n\n## Main\n\n## Sidebar\n\n## Results\n\n## Ddoc-site main\n");
+    auto guide = buildPath(docs, "guide.md");
+    foreach (invalid; ["![chart](absent.svg)", "![chart](../../other.svg)",
+        "[missing](wrong.md#test:case)", "[missing](#part:two)"])
+    {
+        write(guide, "# Guide\n\n" ~ invalid);
+        assertThrown(writeSite(site, planSite(site, root, ""), root, output));
+        assert(!output.exists);
+    }
+    write(buildPath(docs, "plot one.svg"), "figure");
+    write(buildPath(root, "plot one.svg"), "another");
+    write(guide, `# Guide
+
+## Examples
+
+![Local](plot%20one.svg?v=1#plot)
+![Remote](https://example.org/pic.svg)
+
+## Examples
+
+<aside><a href="#examples">See examples</a></aside>
+
+<h2 id="share-100%">Share</h2>
+
+![Another](../plot%20one.svg)
+
+[Demo](../README.md?q=a:b#main)`);
+    writeSite(site, planSite(site, root, ""), root, output);
+    auto home = readText(buildPath(output, "index.html"));
+    foreach (id; ["main", "sidebar", "results", "ddoc-site-main-1"])
+        assert(home.canFind(`id="` ~ id ~ `"`));
+    auto html = readText(buildPath(output, "guide.html"));
+    auto doc = new Document(html);
+    assert(doc.querySelector("main aside a").getAttribute("href") == "#examples");
+    assert(doc.querySelector(`.ddoc-site-outline a[href="#share-100%25"]`) !is null);
+    assert(html.canFind("assets/docs/plot%20one.svg?v=1#plot"));
+    assert(html.canFind("https://example.org/pic.svg"));
+    assert(html.canFind("index.html?q=a:b#main"));
+    assert(readText(buildPath(output, "assets", "docs", "plot one.svg")) == "figure");
+    assert(readText(buildPath(output, "assets", "plot one.svg")) == "another");
+    auto search = readText(buildPath(output, "index.js"));
+    assert(search.canFind("guide.html#share-100%25"));
+    assert(search.canFind("guide.html#examples\"") && search.canFind("guide.html#examples-1\""));
+}

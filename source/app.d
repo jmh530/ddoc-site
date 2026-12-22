@@ -2,30 +2,38 @@ module app;
 
 import ddocsite.config : parseConfig;
 import ddocsite.pages : planSite;
+import ddocsite.render : writeSite;
 import std.file : readText;
 import std.getopt : getopt;
 import std.path : dirName;
 import std.stdio : stderr, writeln, writefln;
 
-private enum usage = "Usage: ddoc-site check [manifest] [--root DIR] [--compiler DMD] [--import DIR] ...";
+private enum usage = "Usage: ddoc-site check|build [manifest] [--output DIR] [--root DIR] [--compiler DMD] [--import DIR] ...";
 
 private int main(string[] args)
 {
     string compiler = "dmd";
     string root;
+    string output;
     string[] imports;
     string manifest = "ddoc-site.json";
     try
     {
-        auto opts = getopt(args, "root", &root, "compiler", &compiler, "import", &imports);
+        auto opts = getopt(args, "output", &output, "root", &root, "compiler", &compiler, "import", &imports);
         if (opts.helpWanted)
         {
             writeln(usage);
             return 0;
         }
-        if (args.length < 2 || args[1] != "check" || args.length > 3)
+        if (args.length < 2 || args.length > 3 ||
+            (args[1] != "check" && args[1] != "build"))
         {
             stderr.writeln(usage);
+            return 2;
+        }
+        if ((args[1] == "build") != (output.length != 0))
+        {
+            stderr.writeln("Only build takes --output DIR, and it is required.");
             return 2;
         }
         if (args.length == 3)
@@ -34,6 +42,12 @@ private int main(string[] args)
             root = dirName(manifest);
         auto site = parseConfig(readText(manifest));
         auto plan = planSite(site, root, compiler, imports);
+        if (args[1] == "build")
+        {
+            writeSite(site, plan, root, output);
+            writefln("Built %s pages for %s in %s.", plan.pages.length, site.name, output);
+            return 0;
+        }
         foreach (page; plan.pages)
             writefln("%s\t%s\t%s", page.spec.path, page.output, page.title);
         writefln("Checked %s pages for %s.", plan.pages.length, site.name);

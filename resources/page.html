@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$title · $name documentation</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="index.js"></script>
+  <script defer src="site.js"></script>
+  <script defer src="prism.js"></script>
+</head>
+<body class="$home">
+$icons
+<a class="skip" href="#ddoc-site-main">Skip to content</a>
+<header><div class="top">
+  <button class="menu" aria-label="Navigation" aria-expanded="false" aria-controls="ddoc-site-sidebar"><svg class="icon"><use href="#i-menu"/></svg></button>
+  <a class="brand" href="index.html"><svg viewBox="0 0 40 36" aria-hidden="true"><path d="M3 18v4M9 10v16M15 3v29M21 12v13M27 7v21M33 14v7M39 17v1"/></svg>$name</a>
+  <span class="product">Documentation</span>
+  <button class="search" aria-label="Search documentation"><svg class="icon"><use href="#i-search"/></svg><span>Search documentation</span><kbd>/</kbd></button>
+  <button class="theme" aria-label="Switch color theme" title="Switch color theme"><svg class="icon"><use href="#i-moon"/></svg></button>
+  <a class="github" aria-label="GitHub repository" href="$repository"><svg class="icon"><use href="#i-github"/></svg></a>
+</div></header>
+<div class="layout">
+  <nav id="ddoc-site-sidebar" aria-label="Documentation">$nav</nav>
+  <main id="ddoc-site-main">$content
+    <footer><a href="$repository">$name on GitHub ↗</a><a href="#ddoc-site-main">Back to top ↑</a></footer>
+  </main>
+  $outline
+</div>
+<dialog aria-label="Search documentation">
+  <div class="query"><svg class="icon"><use href="#i-search"/></svg><input type="search" aria-label="Search guides and symbols" placeholder="Search guides and API symbols…" autocomplete="off"><button class="close">Esc</button></div>
+  <div id="ddoc-site-results"></div>
+</dialog>
+</body>
+</html>

@@ -1,6 +1,6 @@
 {
     "name": "ddoc-site",
-    "description": "Check documentation inputs and plan static sites for D libraries",
+    "description": "Check documentation inputs and build static sites for D libraries",
     "targetType": "executable",
     "targetPath": "build",
     "stringImportPaths": ["resources"],
