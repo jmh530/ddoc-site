@@ -24,18 +24,16 @@ jobs:
           compiler: dmd-2.114.0
       - name: Identify tools
         run: |
-          $compiler = (Get-Command dmd -CommandType Application).Source
-          "DMD_PATH=$compiler" >> $env:GITHUB_ENV
-          & $compiler --version
+          & $env:DC --version
           dub --version
           node --version
       - name: Build
-        run: dub build "--compiler=$env:DMD_PATH"
+        run: dub build "--compiler=$env:DC"
       - name: Run unit tests
-        run: dub test "--compiler=$env:DMD_PATH"
+        run: dub test "--compiler=$env:DC"
       - name: Test the example module
-        run: '& $env:DMD_PATH -unittest -main -run examples/basic/source/temperature.d'
+        run: '& $env:DC -unittest -main -run examples/basic/source/temperature.d'
       - name: Check the generated site
-        run: node tests/site.mjs "$env:DMD_PATH"
+        run: node tests/site.mjs "$env:DC"
       - name: Check dependency selections
         run: git diff --exit-code -- dub.selections.json
