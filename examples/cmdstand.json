@@ -1,0 +1,87 @@
+{
+  "name": "CmdStanD",
+  "repository": "https://github.com/jmh530/cmdstand",
+  "branch": "master",
+  "home": {
+    "path": "README.md"
+  },
+  "guides": [
+    {
+      "path": "docs/sampling.md"
+    },
+    {
+      "path": "docs/pathfinder.md"
+    },
+    {
+      "path": "docs/laplace.md"
+    },
+    {
+      "path": "docs/build-cache.md"
+    },
+    {
+      "path": "docs/design.md"
+    }
+  ],
+  "api": [
+    {
+      "path": "source/cmdstan/package.d",
+      "overview": true
+    },
+    {
+      "path": "source/cmdstan/csv.d"
+    },
+    {
+      "path": "source/cmdstan/diagnostics.d"
+    },
+    {
+      "path": "source/cmdstan/generated_quantities.d"
+    },
+    {
+      "path": "source/cmdstan/hmc.d"
+    },
+    {
+      "path": "source/cmdstan/inference.d"
+    },
+    {
+      "path": "source/cmdstan/installation.d"
+    },
+    {
+      "path": "source/cmdstan/json.d"
+    },
+    {
+      "path": "source/cmdstan/laplace.d"
+    },
+    {
+      "path": "source/cmdstan/model.d"
+    },
+    {
+      "path": "source/cmdstan/optimization.d"
+    },
+    {
+      "path": "source/cmdstan/pathfinder.d"
+    },
+    {
+      "path": "source/cmdstan/posterior.d"
+    },
+    {
+      "path": "source/cmdstan/sampling.d"
+    },
+    {
+      "path": "source/cmdstan/variational.d"
+    },
+    {
+      "path": "mir/source/cmdstan/mir.d"
+    }
+  ],
+  "project": [
+    {
+      "path": "ROADMAP.md"
+    },
+    {
+      "path": "CHANGELOG.md"
+    },
+    {
+      "path": "docs/release.md"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "name": "DStan",
+  "repository": "https://github.com/jmh530/dstan",
+  "branch": "master",
+  "home": {
+    "path": "README.md"
+  },
+  "guides": [
+    {
+      "path": "docs/getting-started.md"
+    },
+    {
+      "path": "docs/windows.md"
+    },
+    {
+      "path": "docs/macos.md"
+    },
+    {
+      "path": "docs/ubuntu.md"
+    },
+    {
+      "path": "docs/manual.md"
+    },
+    {
+      "path": "docs/architecture.md"
+    }
+  ],
+  "api": [
+    {
+      "path": "source/dstan/package.d",
+      "overview": true
+    },
+    {
+      "path": "source/dstan/compile.d"
+    },
+    {
+      "path": "source/dstan/input.d"
+    },
+    {
+      "path": "source/dstan/model.d"
+    },
+    {
+      "path": "source/dstan/result.d"
+    }
+  ],
+  "project": [
+    {
+      "path": "docs/roadmap.md"
+    },
+    {
+      "path": "docs/release-checklist.md"
+    }
+  ]
+}

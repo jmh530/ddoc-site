@@ -1,0 +1,72 @@
+{
+  "name": "DPosterior",
+  "repository": "https://github.com/jmh530/dposterior",
+  "branch": "master",
+  "home": {
+    "path": "README.md"
+  },
+  "guides": [
+    {
+      "path": "docs/usage.md"
+    },
+    {
+      "path": "docs/draws.md"
+    },
+    {
+      "path": "docs/analysis.md"
+    },
+    {
+      "path": "docs/clients.md"
+    },
+    {
+      "path": "docs/functional.md"
+    },
+    {
+      "path": "docs/mir.md"
+    },
+    {
+      "path": "docs/validation.md"
+    }
+  ],
+  "api": [
+    {
+      "path": "source/posterior/package.d",
+      "overview": true
+    },
+    {
+      "path": "source/posterior/collection.d"
+    },
+    {
+      "path": "source/posterior/diagnostics.d"
+    },
+    {
+      "path": "source/posterior/draws.d"
+    },
+    {
+      "path": "source/posterior/interval.d"
+    },
+    {
+      "path": "source/posterior/probability.d"
+    },
+    {
+      "path": "source/posterior/result.d"
+    },
+    {
+      "path": "source/posterior/summary.d"
+    },
+    {
+      "path": "mir/source/posterior/mir.d"
+    },
+    {
+      "path": "functional/source/posterior/functional.d"
+    }
+  ],
+  "project": [
+    {
+      "path": "CHANGELOG.md"
+    },
+    {
+      "path": "CONTRIBUTING.md"
+    }
+  ]
+}
