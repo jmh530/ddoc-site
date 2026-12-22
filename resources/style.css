@@ -20,45 +20,69 @@ a:hover { text-decoration:none }
 .skip { position:fixed; top:-100px; background:var(--bg); z-index:10 }
 .skip:focus { top:2px }
 header { background:var(--bg); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:4 }
-.top,.layout { max-width:1480px; margin:auto; padding-inline:3.6vw }
-.top,.top a,.top button,nav a,.bar,.copy,footer,.query,#ddoc-site-results a { display:flex; align-items:center; text-decoration:none }
-.top { height:var(--bar); gap:22px; color:var(--ink) }
-.brand { gap:10px; font-size:27px; font-weight:750; letter-spacing:-1.4px; color:var(--ink) }
-.brand svg { width:34px; stroke:var(--accent); stroke-width:3; fill:none; stroke-linejoin:round }
-.product { font-size:15px; font-weight:500; padding-left:20px; border-left:1px solid var(--line); color:var(--muted) }
-.search { margin-left:auto; width:min(30vw,350px); gap:10px; font-size:14px; padding:7px 10px 7px 13px; background:var(--soft); border:1px solid var(--line); border-radius:9px; color:var(--muted) }
+.top,.layout { margin:auto; padding-inline:4vw }
+.top,.top a,.top button,#ddoc-site-sidebar a,.bar,.copy,footer,.query,#ddoc-site-results a { display:flex; align-items:center; text-decoration:none }
+.top { max-width:1280px; height:var(--bar); gap:18px; color:var(--ink) }
+.brand { min-width:0; gap:10px; white-space:nowrap; overflow:hidden; font-size:27px; font-weight:750; letter-spacing:-1.4px; color:var(--ink) }
+.brand span { overflow:hidden; text-overflow:ellipsis }
+.brand svg { flex:none; width:34px; stroke:var(--accent); stroke-width:3; fill:none; stroke-linejoin:round }
+.categories { display:flex; gap:20px; height:100%; margin-left:12px; white-space:nowrap }
+.categories a { font-size:15px; font-weight:550; color:var(--body); border-block:3px solid transparent }
+.categories a[aria-current] { color:var(--accent); border-bottom-color:currentColor }
+.top button,.repository { flex:none; min-height:36px; min-width:30px; justify-content:center }
+.top [hidden] { display:none }
+.contents,.search { gap:8px; font-size:14px; color:var(--muted) }
+.contents { margin-left:auto; color:var(--accent); background:var(--tint); border-radius:8px }
+.search { margin-left:auto; width:160px; padding:6px 9px; background:var(--soft); border:1px solid var(--line); border-radius:9px }
+.contents:not([hidden]) + .search { margin-left:0 }
 kbd,.close { padding:0 7px; margin-left:auto; font:13px/21px var(--mono); background:var(--bg); border:1px solid var(--line); border-radius:5px }
 .repository,.theme { color:var(--body) }
 .repository .icon { width:23px; height:23px }
 .theme .icon { width:20px; height:20px }
 .top :is(button,a):hover { color:var(--accent) }
 .top .menu { display:none }
-.layout { display:grid; grid-template-columns:228px minmax(0,1fr) 195px; gap:clamp(30px,4vw,76px) }
-.home .layout { grid-template-columns:228px minmax(0,1fr) }
-nav,.ddoc-site-outline { position:sticky; top:calc(var(--bar) + 1px); height:calc(100vh - var(--bar) - 1px); overflow:auto; scrollbar-width:thin; padding:38px 0 50px }
-nav { border-right:1px solid var(--line); padding-right:22px }
-nav h2,.ddoc-site-outline summary { text-transform:uppercase; letter-spacing:1.4px; font-size:11px; font-weight:700; margin:30px 0 9px; color:var(--muted) }
-nav h2 { margin-left:11px }
-nav h2:first-child,.ddoc-site-outline summary { margin-top:0 }
-.ddoc-site-outline summary { cursor:pointer }
-nav a,.ddoc-site-outline a { color:var(--body); font-size:14px; font-weight:500; gap:11px; padding:8px 10px; border-radius:7px; line-height:1.5 }
-nav a + a { margin-top:2px }
-nav a[aria-current],nav a:hover,#ddoc-site-results a:hover,#ddoc-site-results a:focus { background:var(--tint); color:var(--accent) }
-nav a[aria-current] { font-weight:650 }
-.ddoc-site-outline a { display:block; padding:5px 0 5px 14px; text-decoration:none; font-weight:400; font-size:13px; overflow-wrap:anywhere; border-left:1px solid var(--line); border-radius:0 }
-.ddoc-site-outline a:hover,.ddoc-site-outline a.current { color:var(--accent); border-color:var(--accent) }
+.layout { display:grid; max-width:1280px; grid-template-columns:220px minmax(0,1fr); gap:clamp(32px,5vw,78px) }
+.home .layout { display:block; max-width:1120px }
+#ddoc-site-sidebar { position:sticky; top:calc(var(--bar) + 1px); align-self:start; max-height:calc(100dvh - var(--bar) - 1px); overflow:auto; padding:40px 16px 36px 0; border-right:1px solid var(--line) }
+#ddoc-site-sidebar h2 { text-transform:uppercase; letter-spacing:1.4px; font-size:11px; font-weight:700; margin:0 0 10px 11px; color:var(--muted) }
+#ddoc-site-sidebar a,.ddoc-site-outline a,.jump a { color:var(--body); font-size:14px; font-weight:500; gap:11px; padding:8px 10px; border-radius:7px; line-height:1.5; overflow-wrap:anywhere; text-decoration:none }
+#ddoc-site-sidebar a + a { margin-top:2px }
+#ddoc-site-sidebar a:is([aria-current],:hover),#ddoc-site-results a:is(:hover,:focus),.jump a:is(:hover,[aria-current]),.ddoc-site-outline a:hover { background:var(--tint); color:var(--accent) }
+#ddoc-site-sidebar a[aria-current] { font-weight:650 }
+.ddoc-site-outline { margin:24px 0; background:var(--soft); border:1px solid var(--line); border-radius:10px; font-size:14px }
+.ddoc-site-outline summary { padding:12px 18px; cursor:pointer; color:var(--ink); font-weight:600 }
+.ddoc-site-outline summary::marker { color:var(--accent) }
+.ddoc-site-outline > div { columns:2 17rem; padding:0 10px 12px }
+.ddoc-site-outline a,.jump a { display:block; break-inside:avoid; padding-block:6px }
+/* Keep the article in normal flow when the toolbar appears. */
+.article-bar { --row:40px; position:sticky; top:calc(var(--bar) + 1px); height:0; z-index:2 }
+.location { display:flex; align-items:center; gap:10px; height:var(--row); background:var(--bg); border-bottom:1px solid var(--line); color:var(--muted); font-size:14px }
+.location span,.location strong { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.location span { max-width:42% }
+.location strong:empty { display:none }
+.location strong::before { content:"/"; color:var(--muted); margin-right:10px; font-weight:400 }
+.location button { display:flex; align-items:center; gap:5px; flex:none; margin-left:auto; color:var(--accent); height:32px; padding:0 8px; border-radius:6px; font-weight:600 }
+.location button:is(:hover,[aria-expanded=true]) { background:var(--tint) }
+.location button[aria-expanded=true] svg { transform:rotate(180deg) }
+.jump { margin:0; inset:calc(var(--row) + 6px) 0 auto auto; width:min(92%,360px); max-height:calc(100dvh - var(--bar) - var(--row) - 24px); padding:0 12px 12px; overscroll-behavior:contain }
+.jump .query { padding:8px 6px 8px 10px; margin-bottom:6px; font-weight:600; color:var(--ink) }
+.jump .close { font:22px/1 system-ui,sans-serif; width:34px; height:34px; border:none; background:var(--soft) }
+.jump .close:hover { background:var(--tint); color:var(--accent) }
+.jump a[aria-current] { font-weight:650; box-shadow:inset 3px 0 var(--accent) }
+.jump a:focus-visible { outline-offset:-2px }
+.jump a { scroll-margin-block:64px 6px }
 main { padding:44px 0 32px; min-width:0; overflow-wrap:anywhere }
 main img { max-width:100%; height:auto }
 h1,h2,h3,h4 { color:var(--ink); line-height:1.22; letter-spacing:-.035em }
 h1 { font-size:clamp(32px,3vw,44px); margin:0 0 25px }
-main h2 { font-size:27px; margin:44px 0 16px; padding-top:26px; border-top:1px solid var(--line) }
+main h2 { font-size:27px; margin:36px 0 16px; padding-top:22px; border-top:1px solid var(--line) }
 main h3 { font-size:21px; margin:32px 0 12px }
 main h4,.ddoc_section_h { font-weight:650; letter-spacing:0; margin:18px 0 6px; font-size:15px; color:var(--ink) }
 p { margin:0 0 16px }
 main li { margin:6px 0 }
 main ul,main ol { padding-left:24px }
 main strong { color:var(--ink) }
-.home main>p { max-width:82ch }
+main > p,main > ul,main > ol,.ddoc_sections p.para { max-width:82ch }
 code,pre { font: .9em/1.6 var(--mono) }
 code { padding:.13em .32em; background:var(--soft); border-radius:4px; color:var(--accent) }
 code code,pre code,.ddoc_member_header code { font-size:inherit; color:inherit; background:none; padding:0 }
@@ -68,19 +92,29 @@ code code,pre code,.ddoc_member_header code { font-size:inherit; color:inherit; 
 .copy:hover { color:white }
 .copy .icon { width:15px; height:15px }
 pre { overflow:auto; padding:18px 22px; margin:0; line-height:1.65; tab-size:4 }
-.scroll { overflow:auto; margin:16px 0 24px; border:1px solid var(--line); border-radius:9px }
+/* The local gradients cover each edge shadow when scrolled to that end. */
+.scroll {
+  overflow:auto; margin:16px 0 24px; border:1px solid var(--line); border-radius:9px;
+  background:
+    linear-gradient(to right,var(--bg) 50%,transparent) left / 32px 100% local,
+    linear-gradient(to left,var(--bg) 50%,transparent) right / 32px 100% local,
+    linear-gradient(to right,var(--line),transparent) left / 14px 100% scroll,
+    linear-gradient(to left,var(--line),transparent) right / 14px 100% scroll;
+  background-repeat:no-repeat;
+}
 table { border-collapse:collapse; width:100%; font-size:14px; line-height:1.6; text-align:left }
 td,th { padding:11px 14px; vertical-align:top; min-width:9em }
 th { color:var(--ink); background:var(--soft) }
 tr+tr,thead+tbody { border-top:1px solid var(--line) }
 td p:last-child { margin:0 }
 td code { font-size:13.5px }
+:is(td,th) :is(code,a) { overflow-wrap:normal }
 .module-name,.ddoc_member_header { font-family:var(--mono) }
 .ddoc_member_header { display:flex; gap:15px; flex-wrap:wrap; font-size:19px; font-weight:600; padding:24px 0 12px; margin-top:32px; border-top:1px solid var(--line) }
 .ddoc_member_header a { text-decoration:none; color:var(--accent); overflow-wrap:anywhere }
 .ddoc_member_header a:hover { text-decoration:underline }
 .ddoc_member_header a:target { background:var(--tint) }
-.variants { display:flex; align-items:center; gap:4px; font:13px "Segoe UI",sans-serif; margin-left:auto; color:var(--muted) }
+.variants { display:flex; flex-wrap:wrap; align-items:center; gap:4px; font:13px "Segoe UI",sans-serif; margin-left:auto; color:var(--muted) }
 .variants a { padding:3px 7px; border-radius:5px }
 .variants a[aria-current],.variants a:hover { background:var(--tint); text-decoration:none }
 main .ddoc_members { list-style:none; padding:0 }
@@ -99,28 +133,33 @@ input { width:100%; min-width:0; outline:none!important }
 #ddoc-site-results { padding:12px }
 #ddoc-site-results a { padding:10px; border-radius:6px; justify-content:space-between; gap:14px; overflow-wrap:anywhere; color:var(--body) }
 #ddoc-site-results small { color:var(--muted); text-align:right }
-@media(max-width:1150px) {
-  .layout,.home .layout { grid-template-columns:207px minmax(0,1fr); gap:30px }
-  nav { padding-right:12px }
-  .ddoc-site-outline { grid-column:2; grid-row:1; position:static; height:auto; padding:22px 0 0 }
-  .ddoc-site-outline summary { margin:0; padding:9px 12px; background:var(--soft); border-radius:6px }
-  .ddoc-site-outline details[open] summary { margin-bottom:8px }
-  body:not(.home) nav { grid-row:1/3 }
-  body:not(.home) main { padding-top:0 }
+@media not all and (max-width:960px) {
+  main:has(.article-bar) [id] { scroll-margin-top:calc(var(--bar) + 60px) }
+  .jump { overflow:auto; padding:8px; box-shadow:0 8px 28px #05072222; border-radius:10px }
+  .jump .query { display:none }
+  .jump a { scroll-margin-block:8px }
+  .home #ddoc-site-sidebar,#ddoc-site-sidebar > div:not(.selected) { display:none }
 }
-@media(max-width:920px) {
-  .product { display:none }
+@media(max-width:1200px) {
+  .search span,kbd { display:none }
+  .top { gap:12px }
+  .search { width:36px; padding:0 }
+}
+@media(max-width:960px) {
+  .location { display:none }
+  .top button,.repository,.jump .close { min-width:44px; min-height:44px }
+  #ddoc-site-sidebar a,.ddoc-site-outline a,.jump a { min-height:44px; padding-block:11.5px }
+  .jump { inset:0; max-height:min(65dvh,calc(100dvh - var(--bar) - 18px)); margin:calc(var(--bar) + 8px) auto auto }
+  .contents .icon { width:22px; height:22px }
   .top .menu { display:flex }
-  .layout,.home .layout { display:flex; flex-direction:column; padding-inline:5vw; gap:0 }
-  .ddoc-site-outline { order:-1; margin-bottom:23px }
-  nav { position:fixed; left:0; top:var(--bar); width:min(290px,85%); z-index:3; background:var(--bg); box-shadow:0 30px 60px #13163240; padding:20px; display:none }
-  nav.open { display:block }
-  .top { gap:16px }
-  .search { width:auto; min-width:32px }
+  .categories { display:none }
+  .layout { display:block; padding-inline:5vw }
+  #ddoc-site-sidebar { position:fixed; left:0; width:min(320px,90%); z-index:3; background:var(--bg); box-shadow:0 30px 60px #13163240; padding:20px; display:none; overscroll-behavior:contain }
+  #ddoc-site-sidebar.open { display:block }
+  #ddoc-site-sidebar > div + div { margin-top:22px }
 }
 @media(max-width:720px) {
   :root { --bar:58px }
-  .search span,kbd { display:none }
   .search { padding:6px; border:0; background:none }
   .brand { font-size:23px; gap:6px }
   .brand svg { width:27px }
@@ -130,9 +169,14 @@ input { width:100%; min-width:0; outline:none!important }
   pre { padding:14px; font-size:13px }
   .ddoc_members .ddoc_members { padding-left:8px }
   .ddoc_member_header { font-size:16px }
-  td,th { padding:9px 10px; min-width:7em }
+  td,th { padding:10px 12px; min-width:8em }
 }
-@media(max-width:360px) { .top {gap:7px} }
+@media(max-width:480px) {
+  .top { gap:2px; padding-inline:2vw }
+  .brand { font-size:20px }
+  .brand svg { display:none }
+  .ddoc-site-outline > div { columns:1 }
+}
 
 .snippet .token:is(.keyword,.class-name,.builtin,.boolean) {color:#c9a3ff}
 .snippet .token:is(.number,.constant,.parameter,.operator) {color:#ffbe86}

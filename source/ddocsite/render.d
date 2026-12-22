@@ -19,7 +19,7 @@ import std.uuid : randomUUID;
 
 private enum startLabel = "Quick start";
 
-private string navigation(Plan plan, Page current)
+private string navigation(Plan plan, Page current, out string categories)
 {
     string html;
     string section;
@@ -35,7 +35,13 @@ private string navigation(Plan plan, Page current)
         }
         if (section != label)
         {
-            html ~= "<h2>" ~ label ~ "</h2>";
+            bool selected = current.spec.section == p.spec.section;
+            auto title = p.spec.section == Section.home ? "Overview" : label;
+            categories ~= `<a href="` ~ p.output ~ '"'
+                ~ (selected ? ` aria-current="true"` : "") ~ ">" ~ title ~ "</a>";
+            if (section.length)
+                html ~= "</div>";
+            html ~= (selected ? `<div class="selected">` : "<div>") ~ "<h2>" ~ label ~ "</h2>";
             section = label;
         }
         auto active = current.output == p.output ? ` aria-current="page"` : "";
@@ -45,7 +51,7 @@ private string navigation(Plan plan, Page current)
             html ~= `<a href="index.html#` ~ escape(encodeComponent(p.spec.startAt)) ~ `">` ~
                 icon("terminal") ~ startLabel ~ "</a>";
     }
-    return html;
+    return html ~ "</div>";
 }
 
 private alias Index = string[][];
@@ -55,6 +61,7 @@ private string outline(Page p, ref Index entries)
     entries ~= [p.title, p.output, ""];
     bool[string] members;
     string links;
+    size_t count;
     // A single selector preserves document order across headings and declarations.
     foreach (h; p.content.querySelectorAll("[id]"))
     {
@@ -68,18 +75,22 @@ private string outline(Page p, ref Index entries)
         if (member)
             members[label] = true;
         auto fragment = encodeComponent(h.id);
-        // Keep one result when the sidebar and the heading name the same target differently.
+        // Keep one result when the navigation and the heading name the same target differently.
         auto entry = [label, p.output ~ "#" ~ fragment, p.title];
         if (p.spec.startAt.length && h.id == p.spec.startAt && label != startLabel)
             entry ~= startLabel;
         entries ~= entry;
         if (h.tagName == "h2" || (member && !label.canFind(".")))
+        {
             links ~= `<a href="#` ~ escape(fragment) ~ `">` ~ escape(label) ~ "</a>";
+            ++count;
+        }
     }
-    if (p.spec.section == Section.home || !links.length)
+    if (p.spec.section == Section.home || count < 2)
         return "";
-    return `<aside class="ddoc-site-outline"><details open><summary>On this page</summary>` ~
-        links ~ "</details></aside>";
+    bool expanded = p.spec.section != Section.api && count <= 8;
+    return `<details class="ddoc-site-outline"` ~ (expanded ? " open" : "") ~
+        "><summary>On this page</summary><div>" ~ links ~ "</div></details>";
 }
 
 unittest
@@ -92,10 +103,56 @@ unittest
     home.title = "Overview";
     home.spec.startAt = "start";
     Index entries;
-    outline(home, entries);
+    assert(!outline(home, entries).length);
     assert(entries.length == 3);
     assert(entries[1] == ["Get started", "index.html#start", "Overview", "Quick start"]);
     assert(entries[2] == ["More", "index.html#more", "Overview"]);
+}
+
+unittest
+{
+    Page guide;
+    guide.spec.section = Section.guides;
+    Index entries;
+    string sections;
+    foreach (i, id; ["a", "b", "c", "d", "e", "f", "g", "h", "i"])
+    {
+        sections ~= `<h2 id="` ~ id ~ `">` ~ id ~ "</h2>";
+        guide.content = (new Document("<html><body>" ~ sections ~ "</body></html>"))
+            .querySelector("body");
+        entries = null;
+        auto html = outline(guide, entries);
+        assert(entries.length == i + 2);
+        assert((html.length != 0) == (i > 0));
+        assert(html.canFind(" open") == (i > 0 && i < 8));
+    }
+}
+
+// Keep the module summary or opening paragraph ahead of the article links.
+private void insertOutline(Page page, string html)
+{
+    if (!html.length)
+        return;
+    auto body = page.content;
+    auto details = (new Document("<html><body>" ~ html ~ "</body></html>"))
+        .querySelector("details").removeFromTree();
+    auto first = body.childElements[0];
+    auto after = first.tagName == "h1" ? first : null;
+    if (page.spec.section == Section.api)
+    {
+        if (auto summary = body.querySelector("#module_content > .ddoc_sections > .ddoc_summary"))
+            after = summary;
+    }
+    else
+    {
+        auto intro = after ? after.nextElementSibling : first;
+        if (intro && intro.tagName == "p")
+            after = intro;
+    }
+    if (after)
+        after.parentNode.insertAfter(after, details);
+    else
+        body.insertBefore(first, details);
 }
 
 private string renderPage(SiteConfig site, Plan plan, Page page, string root, ref Index entries,
@@ -112,17 +169,20 @@ private string renderPage(SiteConfig site, Plan plan, Page page, string root, re
         images.collect(introBody, page.spec.intro, root);
         body = introBody.innerHTML;
     }
+    insertOutline(page, outline(page, entries));
     body ~= page.spec.section == Section.api ? page.content.outerHTML : page.content.innerHTML;
 
+    string categories;
+    auto pages = navigation(plan, page, categories);
     string[string] values = [
         "title": escape(page.title),
         "name": escape(site.name),
         "repository": escape(site.repository),
         "home": page.spec.section == Section.home ? "home" : "",
         "icons": import("icons.svg"),
-        "nav": navigation(plan, page),
-        "content": body,
-        "outline": outline(page, entries)
+        "nav": pages,
+        "categories": categories,
+        "content": body
     ];
     // Never interpret template markers in a title or in user-supplied code.
     return import("page.html").replaceAll!(m => values[m[1]])(regex(r"\$([a-z]+)"));

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
-import {mkdtempSync, readFileSync, rmSync} from "node:fs";
+import {mkdtempSync, readFileSync, rmSync, writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join, resolve} from "node:path";
 import {runInNewContext} from "node:vm";
@@ -49,13 +49,17 @@ function checkSearch() {
         createElement() { return {append() {}}; },
         querySelectorAll() { return []; },
         querySelector(selector) {
+            if (selector === "#ddoc-site-sidebar") return {querySelector() { return null; }};
             if (selector === "dialog input") return input;
             if (selector === "#ddoc-site-results") return results;
             if (selector.includes("details")) return null;
             return {setAttribute() {}};
         }
     };
-    runInNewContext(read("index.js") + "\n" + read("site.js"), {document});
+    const context = {document, window: {addEventListener() {}},
+        matchMedia: () => ({addEventListener() {}})};
+    runInNewContext(read("index.js") + "\n" + read("site.js"), context);
+    checkCurrentSection(context.sectionTargets, context.currentSection);
     function search(query) {
         input.value = query;
         input.oninput();
@@ -68,10 +72,76 @@ function checkSearch() {
     assert.deepEqual(search("temperature.fahrenheit"), [["fahrenheit", "temperature.html#fahrenheit"]]);
 }
 
+function checkCurrentSection(sectionTargets, currentSection) {
+    const links = new Map([["scale", "scale"], ["tryScale", "tryScale"], ["add", "add"]]);
+    const target = (id, top, selected = false) => ({
+        id, getBoundingClientRect: () => ({top}), matches: () => selected
+    });
+    const rows = [
+        target("scale", -200), target("tryScale", -200),
+        target("scale.2", 80), target("tryScale.2", 80, true), target("add", 220)
+    ];
+    const sections = sectionTargets(links, rows);
+    assert.equal(currentSection(sections, -210), undefined);
+    assert.equal(currentSection(sections, 90), "tryScale");
+    assert.equal(currentSection(sections, 240), "add");
+    assert.equal(currentSection(sections, 0), "scale");
+    assert.equal(currentSection(sections, 0, true), "tryScale");
+    assert.equal(currentSection(sections, 90, true), "tryScale");
+    assert.equal(currentSection(sections, 120, true), "add");
+    assert.equal(currentSection([], 0), undefined);
+}
+
+function checkNavigation() {
+    const guide = read("usage.html");
+    const sections = guide.match(/<nav class="categories".*?<\/nav>/)[0];
+    assert.match(sections, /href="index.html">Overview/);
+    assert.match(sections, /href="usage.html" aria-current="true">Guides/);
+    assert.match(sections, /href="temperature.html">API reference/);
+    assert.ok(!sections.includes("Project"));
+    assert.match(guide, /<div class="selected"><h2>Guides<\/h2><a href="usage.html" aria-current="page">/);
+    assert.match(guide, /<details class="ddoc-site-outline" open[^>]*>.*href="#precision"/);
+    assert.ok(!read("index.html").includes("<details"));
+}
+
+// Exercise DMD's own heading and table macros without any sibling projects.
+function checkModuleIntro() {
+    writeFileSync(join(temp, "README.md"), "# Example");
+    writeFileSync(join(temp, "sample.d"), `/**
+Compare operations.
+
+$(H2 Operations)
+$(TABLE
+$(TR $(TH Function) $(TH Description))
+$(TR $(TD $(LINK2 #scale, \`scale\`)) $(TD Scale the input.))
+)
+*/
+module sample;
+/// Scale values.
+void scale() {}
+/// Add values.
+void add() {}
+`);
+    writeFileSync(join(temp, "ddoc-site.json"), JSON.stringify({
+        name: "Example", repository: "https://github.com/owner/example",
+        home: {path: "README.md"}, api: [{path: "sample.d"}]
+    }));
+    const result = spawnSync(tool, ["build", "--compiler", compiler, "--output", "intro"],
+        {cwd: temp, encoding: "utf8"});
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    const api = readFileSync(join(temp, "intro", "sample.html"), "utf8");
+    assert.match(api, /Compare operations\.[\s\S]*<details class="ddoc-site-outline">.*href="#operations".*href="#scale".*href="#add".*<\/details>/);
+    assert.match(api, /<h2 id="operations">Operations<\/h2>\s*<div class="scroll" tabindex="0"><table>/);
+    assert.match(api, /<td><a href="#scale"><code[^>]*>scale<\/code><\/a><\/td>/);
+    assert.ok(api.indexOf('id="scale"') < api.indexOf('id="add"'));
+}
+
 try {
     assert.match(run("check").stdout, /Checked 3 pages/);
     run("build");
     checkResources();
+    checkNavigation();
+    checkModuleIntro();
     const home = read("index.html");
     assert.ok(home.includes('href="usage.html#reference-points"'));
     assert.ok(home.includes('href="temperature.html#fahrenheit"'));
