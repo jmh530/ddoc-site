@@ -106,7 +106,10 @@ On pages other than the overview, **On this page** lists level-two
 headings and top-level API symbols in source order. Use `$(H2 ...)` in a
 Ddoc module introduction to include a heading. Outlines with fewer than
 two entries are omitted. API outlines and lists longer than eight entries
-start collapsed.
+start collapsed. After you scroll past the outline, a compact toolbar
+shows the current page and section. Choose **On this page** to jump to
+another section. On narrow screens, use the page icon in the header.
+Press Escape to close the menu.
 
 Each page needs a `path`. Set `title` to override the first Markdown heading
 or D module name. Optional `icon` values are `home`, `terminal`, `wave`,

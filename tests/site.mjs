@@ -59,6 +59,7 @@ function checkSearch() {
     const context = {document, window: {addEventListener() {}},
         matchMedia: () => ({addEventListener() {}})};
     runInNewContext(read("index.js") + "\n" + read("site.js"), context);
+    checkCurrentSection(context.sectionTargets, context.currentSection);
     function search(query) {
         input.value = query;
         input.oninput();
@@ -69,6 +70,26 @@ function checkSearch() {
     assert.deepEqual(search("Get started"), [["Get started", start]]);
     assert.deepEqual(search(" START "), [["Get started", start]]);
     assert.deepEqual(search("temperature.fahrenheit"), [["fahrenheit", "temperature.html#fahrenheit"]]);
+}
+
+function checkCurrentSection(sectionTargets, currentSection) {
+    const links = new Map([["scale", "scale"], ["tryScale", "tryScale"], ["add", "add"]]);
+    const target = (id, top, selected = false) => ({
+        id, getBoundingClientRect: () => ({top}), matches: () => selected
+    });
+    const rows = [
+        target("scale", -200), target("tryScale", -200),
+        target("scale.2", 80), target("tryScale.2", 80, true), target("add", 220)
+    ];
+    const sections = sectionTargets(links, rows);
+    assert.equal(currentSection(sections, -210), undefined);
+    assert.equal(currentSection(sections, 90), "tryScale");
+    assert.equal(currentSection(sections, 240), "add");
+    assert.equal(currentSection(sections, 0), "scale");
+    assert.equal(currentSection(sections, 0, true), "tryScale");
+    assert.equal(currentSection(sections, 90, true), "tryScale");
+    assert.equal(currentSection(sections, 120, true), "add");
+    assert.equal(currentSection([], 0), undefined);
 }
 
 function checkNavigation() {

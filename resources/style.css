@@ -30,8 +30,11 @@ header { background:var(--bg); border-bottom:1px solid var(--line); position:sti
 .categories a { font-size:15px; font-weight:550; color:var(--body); border-block:3px solid transparent }
 .categories a[aria-current] { color:var(--accent); border-bottom-color:currentColor }
 .top button,.repository { flex:none; min-height:36px; min-width:30px; justify-content:center }
-.search { gap:8px; font-size:14px; color:var(--muted) }
+.top [hidden] { display:none }
+.contents,.search { gap:8px; font-size:14px; color:var(--muted) }
+.contents { margin-left:auto; color:var(--accent); background:var(--tint); border-radius:8px }
 .search { margin-left:auto; width:160px; padding:6px 9px; background:var(--soft); border:1px solid var(--line); border-radius:9px }
+.contents:not([hidden]) + .search { margin-left:0 }
 kbd,.close { padding:0 7px; margin-left:auto; font:13px/21px var(--mono); background:var(--bg); border:1px solid var(--line); border-radius:5px }
 .repository,.theme { color:var(--body) }
 .repository .icon { width:23px; height:23px }
@@ -42,15 +45,32 @@ kbd,.close { padding:0 7px; margin-left:auto; font:13px/21px var(--mono); backgr
 .home .layout { display:block; max-width:1120px }
 #ddoc-site-sidebar { position:sticky; top:calc(var(--bar) + 1px); align-self:start; max-height:calc(100dvh - var(--bar) - 1px); overflow:auto; padding:40px 16px 36px 0; border-right:1px solid var(--line) }
 #ddoc-site-sidebar h2 { text-transform:uppercase; letter-spacing:1.4px; font-size:11px; font-weight:700; margin:0 0 10px 11px; color:var(--muted) }
-#ddoc-site-sidebar a,.ddoc-site-outline a { color:var(--body); font-size:14px; font-weight:500; gap:11px; padding:8px 10px; border-radius:7px; line-height:1.5; overflow-wrap:anywhere; text-decoration:none }
+#ddoc-site-sidebar a,.ddoc-site-outline a,.jump a { color:var(--body); font-size:14px; font-weight:500; gap:11px; padding:8px 10px; border-radius:7px; line-height:1.5; overflow-wrap:anywhere; text-decoration:none }
 #ddoc-site-sidebar a + a { margin-top:2px }
-#ddoc-site-sidebar a:is([aria-current],:hover),#ddoc-site-results a:is(:hover,:focus),.ddoc-site-outline a:hover { background:var(--tint); color:var(--accent) }
+#ddoc-site-sidebar a:is([aria-current],:hover),#ddoc-site-results a:is(:hover,:focus),.jump a:is(:hover,[aria-current]),.ddoc-site-outline a:hover { background:var(--tint); color:var(--accent) }
 #ddoc-site-sidebar a[aria-current] { font-weight:650 }
 .ddoc-site-outline { margin:24px 0; background:var(--soft); border:1px solid var(--line); border-radius:10px; font-size:14px }
 .ddoc-site-outline summary { padding:12px 18px; cursor:pointer; color:var(--ink); font-weight:600 }
 .ddoc-site-outline summary::marker { color:var(--accent) }
 .ddoc-site-outline > div { columns:2 17rem; padding:0 10px 12px }
-.ddoc-site-outline a { display:block; break-inside:avoid; padding-block:6px }
+.ddoc-site-outline a,.jump a { display:block; break-inside:avoid; padding-block:6px }
+/* Keep the article in normal flow when the toolbar appears. */
+.article-bar { --row:40px; position:sticky; top:calc(var(--bar) + 1px); height:0; z-index:2 }
+.location { display:flex; align-items:center; gap:10px; height:var(--row); background:var(--bg); border-bottom:1px solid var(--line); color:var(--muted); font-size:14px }
+.location span,.location strong { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.location span { max-width:42% }
+.location strong:empty { display:none }
+.location strong::before { content:"/"; color:var(--muted); margin-right:10px; font-weight:400 }
+.location button { display:flex; align-items:center; gap:5px; flex:none; margin-left:auto; color:var(--accent); height:32px; padding:0 8px; border-radius:6px; font-weight:600 }
+.location button:is(:hover,[aria-expanded=true]) { background:var(--tint) }
+.location button[aria-expanded=true] svg { transform:rotate(180deg) }
+.jump { margin:0; inset:calc(var(--row) + 6px) 0 auto auto; width:min(92%,360px); max-height:calc(100dvh - var(--bar) - var(--row) - 24px); padding:0 12px 12px; overscroll-behavior:contain }
+.jump .query { padding:8px 6px 8px 10px; margin-bottom:6px; font-weight:600; color:var(--ink) }
+.jump .close { font:22px/1 system-ui,sans-serif; width:34px; height:34px; border:none; background:var(--soft) }
+.jump .close:hover { background:var(--tint); color:var(--accent) }
+.jump a[aria-current] { font-weight:650; box-shadow:inset 3px 0 var(--accent) }
+.jump a:focus-visible { outline-offset:-2px }
+.jump a { scroll-margin-block:64px 6px }
 main { padding:44px 0 32px; min-width:0; overflow-wrap:anywhere }
 main img { max-width:100%; height:auto }
 h1,h2,h3,h4 { color:var(--ink); line-height:1.22; letter-spacing:-.035em }
@@ -104,6 +124,10 @@ input { width:100%; min-width:0; outline:none!important }
 #ddoc-site-results a { padding:10px; border-radius:6px; justify-content:space-between; gap:14px; overflow-wrap:anywhere; color:var(--body) }
 #ddoc-site-results small { color:var(--muted); text-align:right }
 @media not all and (max-width:960px) {
+  main:has(.article-bar) [id] { scroll-margin-top:calc(var(--bar) + 60px) }
+  .jump { overflow:auto; padding:8px; box-shadow:0 8px 28px #05072222; border-radius:10px }
+  .jump .query { display:none }
+  .jump a { scroll-margin-block:8px }
   .home #ddoc-site-sidebar,#ddoc-site-sidebar > div:not(.selected) { display:none }
 }
 @media(max-width:1200px) {
@@ -112,6 +136,9 @@ input { width:100%; min-width:0; outline:none!important }
   .search { width:36px; padding:0 }
 }
 @media(max-width:960px) {
+  .location { display:none }
+  .jump { inset:0; max-height:min(65dvh,calc(100dvh - var(--bar) - 18px)); margin:calc(var(--bar) + 8px) auto auto }
+  .contents .icon { width:22px; height:22px }
   .top .menu { display:flex }
   .categories { display:none }
   .layout { display:block; padding-inline:5vw }
