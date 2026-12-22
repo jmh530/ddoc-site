@@ -108,7 +108,8 @@ or D module name. Optional `icon` values are `home`, `terminal`, `wave`,
 - On the home page, use `intro` and `startAt` together to specify a custom
   HTML introduction and the ID of the level-two heading where the guide
   resumes. The checker verifies the file and heading. The sidebar labels
-  that heading **Quick start**. Search accepts both names.
+  that heading **Quick start**. Search accepts both names. Include any
+  custom styles and scripts directly in the trusted HTML introduction.
 - API pages use the full module name. For example, `posterior.mir` maps to
   `posterior.mir.html`. Set `overview` to `true` for a documented module that
   only reexports other modules. Set `hideAliases` to `true` to omit alias

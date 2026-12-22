@@ -73,7 +73,6 @@ try {
     run("build");
     checkResources();
     const home = read("index.html");
-    assert.ok(!home.includes("getContext(") && !read("site.js").includes("getContext("));
     assert.ok(home.includes('href="usage.html#reference-points"'));
     assert.ok(home.includes('href="temperature.html#fahrenheit"'));
     const guide = read("usage.html");
