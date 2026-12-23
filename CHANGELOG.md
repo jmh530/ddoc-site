@@ -3,6 +3,11 @@
 See [GitHub Releases](https://github.com/jmh530/ddoc-site/releases) for
 published versions. The latest entry may describe a pending release.
 
+## 0.2.2
+
+- Keep focused links and their outlines visible in wide tables when
+  navigating with Tab or Shift+Tab. Only the table scrolls horizontally.
+
 ## 0.2.1
 
 - Keep keyboard focus visible below the sticky header and article toolbar
