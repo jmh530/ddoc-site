@@ -3,6 +3,11 @@
 See [GitHub Releases](https://github.com/jmh530/ddoc-site/releases) for
 published versions. The latest entry may describe a pending release.
 
+## 0.2.1
+
+- Keep keyboard focus visible below the sticky header and article toolbar
+  when moving backward through code blocks and tables with Shift+Tab.
+
 ## 0.2.0
 
 - The header links to each configured section. The desktop sidebar lists
