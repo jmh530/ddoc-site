@@ -24,11 +24,26 @@ menu.onclick = () => navigation(!sidebar.classList.contains("open"));
 compact.addEventListener("change", () => navigation(false));
 document.addEventListener("focusin", event => {
     if (!sidebar.contains(event.target) && !menu.contains(event.target)) navigation(false);
+    if (event.target.matches(":focus-visible")) revealTableFocus(event.target);
 });
 document.addEventListener("click", event => {
     if ((!menu.contains(event.target) && !sidebar.contains(event.target)) ||
         event.target.closest("nav a")) navigation(false);
 });
+
+// Native focus scrolling can leave a link or its outline partially clipped.
+// Move only the table so the sticky navigation keeps its vertical clearance.
+function revealTableFocus(target) {
+    const box = target.closest(".scroll");
+    if (!box || box === target || box.scrollWidth <= box.clientWidth) return;
+    const rect = target.getBoundingClientRect();
+    if (rect.width > box.clientWidth) return;
+    const left = box.getBoundingClientRect().left + box.clientLeft;
+    const right = left + box.clientWidth;
+    const gap = Math.min(5, (box.clientWidth - rect.width) / 2); // Outline and offset.
+    if (rect.left < left + gap) box.scrollLeft += rect.left - left - gap;
+    else if (rect.right > right - gap) box.scrollLeft += rect.right - right + gap;
+}
 
 function search() {
     const query = input.value.trim().toLowerCase();

@@ -35,31 +35,39 @@ function checkResources() {
     }
 }
 
-// Run the generated scripts with just enough DOM to type in the search box.
-function checkSearch() {
+// Run the generated scripts with just enough DOM for search and keyboard focus.
+function checkScripts() {
     const input = {};
     const links = [];
     const results = {
         replaceChildren() { links.length = 0; },
         append(link) { links.push([link.textContent, link.href]); }
     };
+    const focusListeners = [];
     const document = {
         documentElement: {classList: {toggle() {}}},
-        addEventListener() {},
+        addEventListener(type, listener) {
+            if (type === "focusin") focusListeners.push(listener);
+        },
         createElement() { return {append() {}}; },
         querySelectorAll() { return []; },
         querySelector(selector) {
-            if (selector === "#ddoc-site-sidebar") return {querySelector() { return null; }};
+            if (selector === "#ddoc-site-sidebar") return {
+                querySelector() { return null; }, contains: () => false, classList: {toggle() {}}
+            };
             if (selector === "dialog input") return input;
             if (selector === "#ddoc-site-results") return results;
             if (selector.includes("details")) return null;
-            return {setAttribute() {}};
+            return {setAttribute() {}, contains: () => false};
         }
     };
     const context = {document, window: {addEventListener() {}},
         matchMedia: () => ({addEventListener() {}})};
     runInNewContext(read("index.js") + "\n" + read("site.js"), context);
     checkCurrentSection(context.sectionTargets, context.currentSection);
+    checkTableFocus(target => {
+        for (const listener of focusListeners) listener({target});
+    });
     function search(query) {
         input.value = query;
         input.oninput();
@@ -70,6 +78,39 @@ function checkSearch() {
     assert.deepEqual(search("Get started"), [["Get started", start]]);
     assert.deepEqual(search(" START "), [["Get started", start]]);
     assert.deepEqual(search("temperature.fahrenheit"), [["fahrenheit", "temperature.html#fahrenheit"]]);
+}
+
+function checkTableFocus(focusIn) {
+    // The visible area runs from 20 to 320, excluding the border.
+    const box = {
+        clientLeft: 1, clientWidth: 300, scrollWidth: 600, scrollLeft: 100,
+        matches: selector => selector === ":focus-visible",
+        closest: selector => selector === ".scroll" ? box : null,
+        getBoundingClientRect: () => ({left: 19})
+    };
+    function focus(left, right, visible = true) {
+        box.scrollLeft = 100;
+        focusIn({
+            matches: selector => visible && box.matches(selector),
+            closest: box.closest,
+            getBoundingClientRect: () => ({left, right, width: right - left})
+        });
+        return box.scrollLeft;
+    }
+    assert.equal(focus(-30, 70), 45);
+    assert.equal(focus(260, 350), 135);
+    assert.equal(focus(22, 122), 97);
+    assert.equal(focus(219, 319), 104);
+    assert.equal(focus(25, 315), 100);
+    assert.equal(focus(21, 317), 99);
+    assert.equal(focus(20, 320), 100);
+    assert.equal(focus(30, 330), 110);
+    assert.equal(focus(10, 350), 100);
+    assert.equal(focus(-30, 70, false), 100);
+    focusIn(box);
+    assert.equal(box.scrollLeft, 100);
+    box.scrollWidth = box.clientWidth;
+    assert.equal(focus(20, 120), 100);
 }
 
 function checkCurrentSection(sectionTargets, currentSection) {
@@ -151,7 +192,7 @@ try {
     assert.ok(guide.includes('src="assets/docs/scale.svg"'));
     assert.equal(read("assets/docs/scale.svg"), readFileSync(join(example, "docs/scale.svg"), "utf8"));
     assert.ok(read("temperature.html").includes('title="fahrenheit overload 2"'));
-    checkSearch();
+    checkScripts();
     assert.match(run("build", 1).stderr, /Output already exists/);
     assert.equal(read("index.html"), home);
     console.log("Standalone site checks passed.");
