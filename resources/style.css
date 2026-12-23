@@ -15,7 +15,8 @@ button { cursor:pointer; padding:0 }
 a { color:var(--accent); text-underline-offset:3px; text-decoration-thickness:1px }
 a:hover { text-decoration:none }
 :focus-visible { outline:3px solid #8679ff; outline-offset:2px }
-[id] { scroll-margin-top:calc(var(--bar) + 20px) }
+/* Keep article focus below sticky navigation without shifting its menus. */
+[id],main :focus-visible:not(.article-bar *) { scroll-margin-top:calc(var(--bar) + 20px) }
 .icon { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linejoin:round; stroke-linecap:round; flex-shrink:0 }
 .skip { position:fixed; top:-100px; background:var(--bg); z-index:10 }
 .skip:focus { top:2px }
@@ -134,7 +135,7 @@ input { width:100%; min-width:0; outline:none!important }
 #ddoc-site-results a { padding:10px; border-radius:6px; justify-content:space-between; gap:14px; overflow-wrap:anywhere; color:var(--body) }
 #ddoc-site-results small { color:var(--muted); text-align:right }
 @media not all and (max-width:960px) {
-  main:has(.article-bar) [id] { scroll-margin-top:calc(var(--bar) + 60px) }
+  main:has(.article-bar) :is([id],:focus-visible):not(.article-bar *) { scroll-margin-top:calc(var(--bar) + 60px) }
   .jump { overflow:auto; padding:8px; box-shadow:0 8px 28px #05072222; border-radius:10px }
   .jump .query { display:none }
   .jump a { scroll-margin-block:8px }
