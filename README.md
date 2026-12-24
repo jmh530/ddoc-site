@@ -5,9 +5,9 @@ The generated pages include navigation, search, overload links and code
 examples with copy buttons. Open the generated `index.html` directly or serve
 the output directory from a static host.
 
-Start with the [ddoc-site documentation](https://jmh530.github.io/ddoc-site/)
-or explore the [dfft documentation](https://jmh530.github.io/dfft/) to see
-Markdown guides and a searchable Ddoc API reference in one site.
+Follow the [ddoc-site quick start](https://jmh530.github.io/ddoc-site/#quick-start)
+to build your first site. Explore the [dfft documentation](https://jmh530.github.io/dfft/)
+to see Markdown guides and a searchable Ddoc API reference in one site.
 
 ## Run with DUB
 
