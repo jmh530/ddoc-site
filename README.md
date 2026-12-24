@@ -5,8 +5,9 @@ The generated pages include navigation, search, overload links and code
 examples with copy buttons. Open the generated `index.html` directly or serve
 the output directory from a static host.
 
-Explore the [dfft documentation](https://jmh530.github.io/dfft/) for a live
-example of Markdown guides and a searchable Ddoc API reference in one site.
+Start with the [ddoc-site documentation](https://jmh530.github.io/ddoc-site/)
+or explore the [dfft documentation](https://jmh530.github.io/dfft/) to see
+Markdown guides and a searchable Ddoc API reference in one site.
 
 ## Run with DUB
 
