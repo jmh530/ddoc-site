@@ -21,7 +21,7 @@ dub run ddoc-site -- build --output build/site
 
 Open `build/site/index.html`. Use a new output directory for each build.
 For reproducible builds, pin the version you tested, for example
-`dub run ddoc-site@0.1.0 -- check`. See the [changelog](CHANGELOG.md)
+`dub run ddoc-site@0.2.2 -- check`. See the [changelog](CHANGELOG.md)
 for differences between releases.
 
 In examples that start with `ddoc-site`, substitute `dub run ddoc-site --`
@@ -50,7 +50,9 @@ your PATH. A Markdown-only site needs just the executable.
 
 ## Start with one page
 
-Save this as `ddoc-site.json` next to your README.
+Save this as `ddoc-site.json` next to your README. The example uses the
+first level-one heading in `README.md` as the page title. If your README
+has no level-one heading, set `title` in the `home` object.
 
 ~~~json
 {
@@ -172,6 +174,11 @@ template reserves its own IDs, including `ddoc-site-main`,
 `ddoc-site-sidebar` and `ddoc-site-results`.
 
 ## Development
+
+To preview ddoc-site's own documentation, build the executable and run
+`./build/ddoc-site build --output build/docs` from the checkout. Open
+`build/docs/index.html`. The [manifest](ddoc-site.json) uses this README
+as the user guide.
 
 Run the following commands from the checkout after building the executable.
 The last test uses Node.js 22 or later with no npm dependencies.

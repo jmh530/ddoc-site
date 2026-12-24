@@ -1,0 +1,36 @@
+<style>
+.intro { display:flex; align-items:center; justify-content:space-between; gap:4vw; padding-block:12px }
+.intro h1 { font-size:clamp(36px,5vw,64px); line-height:1.06; letter-spacing:-.05em; text-wrap:balance }
+.intro p { font-size:clamp(17px,1.6vw,20px); max-width:47ch; margin-bottom:24px; text-wrap:pretty }
+.intro nav { display:flex; align-items:center; flex-wrap:wrap; gap:12px 24px; font-weight:600 }
+.intro nav a:first-child { background:#5142cf; color:white; border-radius:8px; padding:10px 18px; text-decoration:none }
+.intro nav a:first-child:hover { background:#4032ae }
+.intro svg { width:35%; flex:none; color:var(--accent) }
+@media(max-width:760px) { .intro svg { display:none } }
+</style>
+<div class="intro">
+  <div>
+    <h1>Documentation for D libraries</h1>
+    <p>Turn Markdown guides and Ddoc comments into a searchable static site.
+    Read it offline or publish it on the web.</p>
+    <nav aria-label="Get started">
+      <a href="#quick-start">Quick start</a>
+      <a href="guide.html">User guide</a>
+    </nav>
+  </div>
+  <svg viewBox="0 0 360 260" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="var(--tint)" d="M180 250C124 218 60 216 8 225V48Q96 31 180 69Q264 31 352 48V225Q262 211 180 250Z"/>
+    <g stroke="currentColor" stroke-width="3">
+      <path fill="var(--bg)" d="M180 230Q106 191 22 204V29Q106 16 180 55Q254 16 338 29V204Q254 191 180 230Z"/>
+      <path d="M180 55V230"/>
+    </g>
+    <g stroke="currentColor" stroke-width="7">
+      <path d="M76 72L54 91L76 110M121 76L143 99L121 115M106 66L90 122"/>
+      <path d="M213 81L275 65"/>
+    </g>
+    <g stroke="currentColor" stroke-width="6" opacity=".45">
+      <path d="M54 149Q100 147 146 163M54 170Q85 168 110 174"/>
+      <path d="M213 112Q257 96 306 96M213 136Q257 120 306 120M213 160Q241 150 264 148"/>
+    </g>
+  </svg>
+</div>

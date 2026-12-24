@@ -1,0 +1,19 @@
+{
+  "name": "ddoc-site",
+  "repository": "https://github.com/jmh530/ddoc-site",
+  "home": {
+    "path": "site/README.md",
+    "title": "Overview",
+    "intro": "site/intro.html",
+    "startAt": "quick-start"
+  },
+  "guides": [
+    { "path": "README.md", "title": "User guide", "slug": "guide", "icon": "terminal" },
+    { "path": "examples/README.md", "slug": "examples" }
+  ],
+  "project": [
+    { "path": "CHANGELOG.md", "icon": "history" },
+    { "path": "resources/README.md", "slug": "resources", "icon": "box" },
+    { "path": "RELEASING.md" }
+  ]
+}
