@@ -153,10 +153,27 @@ or D module name. Optional `icon` values are `home`, `terminal`, `wave`,
   signatures on that page while keeping their descriptions and anchors.
   This is useful for generated aliases such as those in dfft.mir.
 
-The checker uses DMD's default HTML theme with three macro overrides. It
-includes `source` by default. Repeat `--import` for other import directories.
-Relative import paths resolve from the project root.
-Use trusted projects and compiler inputs.
+## Set import paths for API pages
+
+Both `check` and `build` run DMD with its default HTML theme and three
+macro overrides. Use trusted projects and compiler inputs.
+
+- ddoc-site passes `-Isource` to DMD by default. Use `--import DIR`
+  to add a module search path (`-I`).
+- If a module reads a file at compile time with an expression such as
+  `import("config.h")`, use `--string-import DIR` to add the directory
+  containing that file (`-J`). ddoc-site adds no string import paths by
+  default, even for `source` or directories listed with `--import`.
+
+Repeat either option for additional directories. Use absolute paths or
+paths relative to the project root. Quote paths that contain spaces.
+If a directory supplies both modules and text files, pass it to both
+options.
+
+~~~sh
+ddoc-site check --import "shared files" --string-import "shared files"
+ddoc-site build --output build/site --import "shared files" --string-import "shared files"
+~~~
 
 ## Scope of the checks
 
@@ -191,8 +208,9 @@ node tests/site.mjs
 ~~~
 
 The CLI test builds the standalone example in a temporary directory and
-checks the generated links, images, overloads and search results. You can
-pass the DMD executable path as its first argument. See the
+checks the generated links, images, overloads and search results. It also
+tests module and string imports in a temporary D project. You can pass
+the DMD executable path as its first argument. See the
 [release checklist](RELEASING.md) for package validation.
 
 ## Licensing

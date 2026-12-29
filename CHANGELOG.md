@@ -3,6 +3,11 @@
 See [GitHub Releases](https://github.com/jmh530/ddoc-site/releases) for
 published versions. The latest entry may describe a pending release.
 
+## Unreleased
+
+- Use `--string-import DIR` with `check` and `build` to pass a string import
+  directory to DMD (`-J`). Repeat the option for additional directories.
+
 ## 0.2.2
 
 - Keep focused links and their outlines visible in wide tables when
