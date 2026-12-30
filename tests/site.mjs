@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
-import {mkdtempSync, readFileSync, rmSync, writeFileSync} from "node:fs";
+import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join, resolve} from "node:path";
 import {runInNewContext} from "node:vm";
@@ -12,10 +12,8 @@ const temp = mkdtempSync(join(tmpdir(), "ddoc-site test "));
 const output = join(temp, "site");
 const read = file => readFileSync(join(output, file), "utf8");
 
-function run(command, status = 0) {
-    const args = [command, "--compiler", compiler];
-    if (command === "build") args.push("--output", output);
-    const result = spawnSync(tool, args, {cwd: example, encoding: "utf8"});
+function run(args, status = 0) {
+    const result = spawnSync(tool, [...args, "--compiler", compiler], {cwd: example, encoding: "utf8"});
     if (result.error) throw result.error;
     assert.equal(result.status, status, result.stdout + result.stderr);
     return result;
@@ -177,12 +175,51 @@ void add() {}
     assert.ok(api.indexOf('id="scale"') < api.indexOf('id="add"'));
 }
 
+function checkStringImports() {
+    const root = join(temp, "project");
+    const source = join(root, "source");
+    const shared = "shared inputs";
+    mkdirSync(source, {recursive: true});
+    mkdirSync(join(root, shared));
+    writeFileSync(join(root, "README.md"), "# Example");
+    writeFileSync(join(root, shared, "prefix.d"), 'module prefix; enum start = "Hello";');
+    writeFileSync(join(root, shared, "name.txt"), "world");
+    writeFileSync(join(source, "suffix.txt"), "!");
+    writeFileSync(join(source, "greeting.d"), `/// Generate a greeting.
+module greeting;
+import prefix : start;
+/// The greeting assembled at compile time.
+enum message = start ~ " " ~ import("name.txt") ~ import("suffix.txt");
+static assert(message == "Hello world!");
+`);
+    const manifest = join(temp, "imports.json");
+    writeFileSync(manifest, JSON.stringify({
+        name: "Example", repository: "https://github.com/owner/example",
+        home: {path: "README.md"}, api: [{path: "source/greeting.d"}]
+    }));
+
+    // Run outside the project with a separate manifest to exercise --root.
+    const project = [manifest, "--root", root];
+    const modules = ["--import", shared];
+    const strings = ["--string-import", shared, "--string-import", source];
+    const site = join(temp, "greetings");
+    const build = ["build", ...project, "--output", site];
+    assert.match(run(["check", ...project, ...modules], 1).stderr, /-J.*name\.txt/);
+    assert.match(run([...build, ...modules, "--string-import", shared], 1).stderr, /suffix\.txt/);
+    assert.match(run(["check", ...project, ...strings], 1).stderr, /prefix/);
+    assert.match(run(["check", ...project, ...modules, ...strings]).stdout, /Checked 2 pages/);
+    run([...build, ...modules, ...strings]);
+    assert.match(readFileSync(join(site, "greeting.html"), "utf8"), /id="message"/);
+}
+
 try {
-    assert.match(run("check").stdout, /Checked 3 pages/);
-    run("build");
+    const build = ["build", "--output", output];
+    assert.match(run(["check"]).stdout, /Checked 3 pages/);
+    run(build);
     checkResources();
     checkNavigation();
     checkModuleIntro();
+    checkStringImports();
     const home = read("index.html");
     assert.ok(home.includes('href="usage.html#reference-points"'));
     assert.ok(home.includes('href="temperature.html#fahrenheit"'));
@@ -193,7 +230,7 @@ try {
     assert.equal(read("assets/docs/scale.svg"), readFileSync(join(example, "docs/scale.svg"), "utf8"));
     assert.ok(read("temperature.html").includes('title="fahrenheit overload 2"'));
     checkScripts();
-    assert.match(run("build", 1).stderr, /Output already exists/);
+    assert.match(run(build, 1).stderr, /Output already exists/);
     assert.equal(read("index.html"), home);
     console.log("Standalone site checks passed.");
 } finally {

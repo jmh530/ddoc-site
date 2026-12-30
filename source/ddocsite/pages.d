@@ -161,7 +161,8 @@ Params:
     site = Manifest returned by parseConfig.
     root = Project directory used to resolve source paths and relative imports.
     compiler = DMD executable name or absolute path. Only needed for API pages.
-    imports = Additional D import directories. The source directory is included by default.
+    imports = Additional module import directories (-I). The source directory is included by default.
+    stringImports = String import directories (-J). None are added by default.
 Returns:
     Pages in navigation order, with maps from source paths and compiler-generated
     HTML filenames to the planned public filenames. No site files are published.
@@ -169,7 +170,8 @@ Throws:
     Exception for invalid inputs, failed compilation, missing documentation,
     unresolved links between Ddoc pages or ambiguous filenames.
 */
-Plan planSite(SiteConfig site, string root, string compiler, string[] imports = null)
+Plan planSite(SiteConfig site, string root, string compiler, string[] imports = null,
+    string[] stringImports = null)
 {
     root = buildNormalizedPath(root.absolutePath);
     string[string] sources, raw, outputs;
@@ -199,6 +201,8 @@ Plan planSite(SiteConfig site, string root, string compiler, string[] imports = 
         auto args = [compiler, "-D", "-o-", "-Dd" ~ temp, "-Isource", macros];
         foreach (path; imports)
             args ~= "-I" ~ path;
+        foreach (path; stringImports)
+            args ~= "-J" ~ path;
         auto result = execute(args ~ modules, null, Config.none, size_t.max, root);
         enforce(result.status == 0, "Ddoc generation failed\n" ~ result.output);
     }

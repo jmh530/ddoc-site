@@ -8,7 +8,11 @@ import std.getopt : getopt;
 import std.path : dirName;
 import std.stdio : stderr, writeln, writefln;
 
-private enum usage = "Usage: ddoc-site check|build [manifest] [--output DIR] [--root DIR] [--compiler DMD] [--import DIR] ...";
+private enum usage = "Usage: ddoc-site check|build [manifest] [--output DIR] [--root DIR] [--compiler DMD]
+                 [--import DIR]... [--string-import DIR]...
+
+  --import DIR         Add a module import directory (-I) alongside source.
+  --string-import DIR  Add a string import directory (-J). None are added by default.";
 
 private int main(string[] args)
 {
@@ -16,10 +20,12 @@ private int main(string[] args)
     string root;
     string output;
     string[] imports;
+    string[] stringImports;
     string manifest = "ddoc-site.json";
     try
     {
-        auto opts = getopt(args, "output", &output, "root", &root, "compiler", &compiler, "import", &imports);
+        auto opts = getopt(args, "output", &output, "root", &root, "compiler", &compiler,
+            "import", &imports, "string-import", &stringImports);
         if (opts.helpWanted)
         {
             writeln(usage);
@@ -41,7 +47,7 @@ private int main(string[] args)
         if (!root.length)
             root = dirName(manifest);
         auto site = parseConfig(readText(manifest));
-        auto plan = planSite(site, root, compiler, imports);
+        auto plan = planSite(site, root, compiler, imports, stringImports);
         if (args[1] == "build")
         {
             writeSite(site, plan, root, output);
