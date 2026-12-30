@@ -3,10 +3,15 @@
 See [GitHub Releases](https://github.com/jmh530/ddoc-site/releases) for
 published versions. The latest entry may describe a pending release.
 
-## Unreleased
+## 0.3.0
 
 - Use `--string-import DIR` with `check` and `build` to pass a string import
   directory to DMD (`-J`). Repeat the option for additional directories.
+- Follow the [quick start](https://jmh530.github.io/ddoc-site/#quick-start)
+  on the new ddoc-site documentation site.
+
+Existing manifests and commands work unchanged. If a directory supplies
+both modules and text files, pass it to both `--import` and `--string-import`.
 
 ## 0.2.2
 
