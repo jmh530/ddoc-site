@@ -22,7 +22,7 @@ dub run ddoc-site -- build --output build/site
 
 Open `build/site/index.html`. Use a new output directory for each build.
 For reproducible builds, pin the version you tested, for example
-`dub run ddoc-site@0.2.2 -- check`. See the [changelog](CHANGELOG.md)
+`dub run ddoc-site@0.3.0 -- check`. See the [changelog](CHANGELOG.md)
 for differences between releases.
 
 In examples that start with `ddoc-site`, substitute `dub run ddoc-site --`
